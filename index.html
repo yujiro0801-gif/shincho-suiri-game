@@ -39,7 +39,7 @@ h2{margin:0 0 8px;font-size:22px}
 #no{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
 #bar{flex:1;height:8px;background:var(--line);border-radius:999px}
 #bar i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .3s}
-#fig{flex:1;min-height:0;max-height:calc(var(--vvh,100dvh) - 220px);margin:10px 0 16px;display:flex;justify-content:center;align-items:flex-end;background:#ead9c8;background-size:auto,cover;background-position:center bottom,center bottom;background-repeat:no-repeat;border-radius:16px;padding:8px 0 0}
+#fig{flex:1;min-height:0;max-height:min(calc(var(--vvh,100dvh) - 220px),90vw);margin:10px 0 16px;display:flex;justify-content:center;align-items:flex-end;background:#ead9c8;background-size:auto,cover;background-position:center bottom,center bottom;background-repeat:no-repeat;border-radius:16px;padding:8px 0 0}
 #fig>*{height:70%;width:auto;max-width:100%;object-fit:contain}
 #fig img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.45))}
 #fig svg{display:block}
@@ -175,7 +175,7 @@ li small{grid-column:2/4;color:var(--mut);font-size:12px;text-wrap:balance}
 const SIL=BODYM.map(b=>[b[0],b[1],'生成モデル（設計身長）','','','',b[2]]);
 const AVG=172,N=8;const MODE='sil';let L=SIL;
 // バージョン履歴: v1.0 初公開(2026-12-20) / v1.01 みんなの統計の表示改善・称号の順位表示追加(12-20夜) / v1.02 スタート画面ヒーロー追加・リザルトのX共有ボタン大型化(12-21) / v1.03 改行バランス修正(12-21) / v1.04 共有文へのURL追加・OGP追加(12-21) / v1.05 性別・年代注記の改行修正＋バージョン表記追加(12-21) / v1.06 ランキング表記をプレイ履歴に変更(12-21) / v1.07 成人男性のみの旨の一行追加(12-21) / v1.08 ChatGPT指摘の優先度A対応(12-22) / v1.09 回答画面のモデル比較＋共有ボタンの追従(12-22) / v1.10 モデルを40人に絞り平均171cmに・追従CTAバーの取り消し・不正解表示の追加(12-22) / v1.11 称号の条件を到達可能な値に修正(12-22) / v1.12 称号を完全正解数ベースの目測系8種に変更・リザルト画面の称号を大きく・ハッシュタグを称号と連動・ランキング関連UI（ニックネーム登録・プレイ履歴）を削除(12-22) / v1.13 通算正答率・通算ベストを削除、みんなの統計にあなたとの比較と全体バー上のあなたの位置マーカーを追加(12-22) / v1.14 正解率を完全正解ベースのゲームごとの率に変更（みんなの統計も含む）、スタート画面の説明文を削除・背景の注釈を整理(12-22) / v1.15 スタート画面の微調整：ファーストビューの余白を詰める、性別・年代をスタートボタンの上に移動、ラベルに「あなたの」を追加(12-22) / v1.16 友人フィードバック9点：称号に正解率を併記、選択肢をA＞B＞Cの降順に統一＋ダミー生成の順位バランス調整（上限付近は数値ダミー可）、howto削除、40人の注記を太字＋「ランダム」「8題」に色付け、振り返りを「正解」「不正解」表記に、「（シルエット版）」を削除、みんなの統計の比較バーを削除（差分テキストのみ残す）、問題画面に「この人の身長はどれ？」を追加、横画面で問題エリアを左右分割(12-22) / v1.17 スタート画面に「何センチか当てれるかな？」を追加、正解時の紙吹雪＋ダイアログのポップ演出、回答選択肢の下に余白を追加してNetlifyバッジとの重なりを解消(12-25) / v1.18 X内ブラウザ下部バー対策：ページ下部に120pxの余白を追加、回答選択肢の下余白を52px→116pxに引き上げ(12-25) / v2.0 モデルを生成モデル40体（160〜185cm）に刷新・背景を廃止・ニアピン表示を追加（＝一番近い不正解の選択肢）(12-28)
-const VERSION='2.1';function fitVH(){var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(h)document.documentElement.style.setProperty('--vvh',h+'px')}fitVH();addEventListener('resize',fitVH);if(window.visualViewport){visualViewport.addEventListener('resize',fitVH);visualViewport.addEventListener('scroll',fitVH)}
+const VERSION='2.2';function fitVH(){var h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;if(h)document.documentElement.style.setProperty('--vvh',h+'px')}fitVH();addEventListener('resize',fitVH);if(window.visualViewport){visualViewport.addEventListener('resize',fitVH);visualViewport.addEventListener('scroll',fitVH)}
 const attrKey=()=>'height-quiz-attr-sil-v1';
 const histKey=()=>'height-quiz-history-sil-v1';
 const title=p=>p>=8?'目測界の神':p>=7?'一流目測士':p>=6?'身長ソムリエ':p>=5?'普通目測士':p>=4?'一般人':p>=3?'目測迷子':p>=2?'目測フシアナ':'目測ド素人';
