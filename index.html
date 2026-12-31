@@ -441,6 +441,16 @@ dialog textarea{width:100%;font:inherit}
   .review{font-size:12px;gap:5px}
   .challenge .acts button{font-size:13px;padding:2px}
 }
+#result .marks{margin-bottom:0}
+.marks span{height:50px;align-content:center;gap:3px}
+.marks small{font:600 12px/1.2 var(--mono);color:var(--mut)}
+.key{display:flex;justify-content:center;gap:18px;font-size:13px;padding:9px 0 12px}
+.key span{display:flex;align-items:center;gap:5px}
+.key b{font:700 17px var(--number)}
+#result .grade .rank{align-items:center;justify-content:flex-start;gap:8px;font-size:clamp(21px,6.7vw,36px)!important}
+.rank .badge{width:clamp(38px,11.5vw,54px);flex:none}
+.rank span{margin-left:auto}
+@media(max-width:360px){#result .grade .rank{gap:5px;font-size:20px!important}}
 </style>
 </head>
 <body>
@@ -523,7 +533,9 @@ const L=SIL;
 // v2.5 どの選択肢も正解になれる出題へ変更し、正解位置を均等化
 // v2.6 判定の横に進行ボタンを移し、身長計をモチーフに全画面を刷新
 // v3.0 今日の8問・挑戦状・目測タイプ診断と5つの遊び方を追加
-const VERSION='3.0';
+// v3.1 判定に問題番号と凡例を付け、振り返り一覧を削除
+// v3.2 称号に専用アイコンと正解数の目盛りを追加
+const VERSION='3.2';
 let lastHeight=0;
 function fitVH(){
   const h=Math.round(window.visualViewport?.height || window.innerHeight);
@@ -849,6 +861,21 @@ function advance(){
   if(mode==='normal'){finish();layoutResult()}
   else extraResult();
   decorateResult();
+  const marks=$('#result .marks');
+  const labels={'✓':'正解','△':'ニアピン','×':'不正解'};
+  const offset=S.res.length-marks.children.length;
+  [...marks.children].forEach((cell,i)=>{
+    const number=offset+i+1;
+    const tag=document.createElement('small');
+    tag.textContent='Q'+number;
+    cell.setAttribute('role','img');
+    cell.setAttribute('aria-label',`第${number}問 ${labels[cell.textContent]}`);
+    cell.prepend(tag);
+  });
+  marks.insertAdjacentHTML('afterend',`<div class="key">
+    <span><b class="ok">✓</b>正解</span>
+    ${['sort','exact'].includes(mode)?'':'<span><b class="near">△</b>ニアピン</span>'}
+    <span><b class="ng">×</b>不正解</span></div>`);
 }
 
 
@@ -901,11 +928,6 @@ function extraResult(){
     writeRecord('lastPractice',{n,avg:s.avg});
   }
   const marks=S.res.slice(-40).map(r=>r.e===0?'✓':r.near?'△':'×');
-  const review=S.res.slice(-40).map((r,k)=>`<div class="review">
-    <b class="${r.e===0?'ok':r.near?'near':'ng'}">${k+1+Math.max(0,S.res.length-40)}　${marks[k]}</b>
-    <span>正解　${sort?r.correct:r.h+'cm'}</span>
-    <span>回答　${sort?r.picked:r.pk+'cm'}</span>
-    ${sort?'':`<small>誤差 ${r.e}cm</small>`}</div>`).join('');
   show('result');
   $('#result').innerHTML=`<h2>${mode==='daily'?dayLabel(day)+'の8問':modes[mode][0]}<button class="pri" data-play="again">もう一度</button></h2>
     <div class="grade"><div>${headline}</div><p>${sub}</p><p class="mut">${extra}</p></div>
@@ -913,14 +935,36 @@ function extraResult(){
     <div class="sharebox"><button class="share-x" data-play="post">結果をXでシェアする</button>
     <div class="acts"><button data-play="line">LINEで共有</button><button data-play="copy">結果をコピー</button></div>
     <details><summary>投稿プレビュー</summary><pre></pre></details></div>
-    <h2>振り返り${S.res.length>40?'（直近40問）':''}</h2><div>${review}</div>`;
+    `;
   const label=mode==='daily'?'今日の8問 '+day:modes[mode][0];
   const icons=marks.map(m=>m==='✓'?'🟩':m==='△'?'🟨':'🟥').join('');
   S.message=['身長推理ゲーム｜'+label,run?'':icons,headline,sub,
     GAME_URL+(mode==='daily'?'#day='+day:''),'#身長推理ゲーム'].filter(Boolean).join(newline);
   $('#result pre').textContent=S.message;
 }
+function rankBadge(n){
+  const icons=[
+    '<path d="M24 34V24C16 25 13 20 13 15Q24 14 24 24Q24 12 35 13Q36 25 24 24"/>',
+    '<circle cx="22" cy="22" r="8"/><path d="M28 28L35 35M19 22h6"/>',
+    '<path d="M18 19a6 6 0 1 1 9 5q-3 1-3 4M24 33v1"/>',
+    '<path d="M11 24Q24 6 37 24Q24 42 11 24Z"/><circle cx="24" cy="24" r="4" fill="currentColor"/>',
+    '<circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="3"/><path d="M24 10v6M24 32v6M10 24h6M32 24h6"/>',
+    '<path fill="currentColor" d="M24 12L28 20L37 21L30 27L32 36L24 31L16 36L18 27L11 21L20 20Z"/>',
+    '<path d="M17 14H31V20Q31 29 24 29Q17 29 17 20ZM17 17H12Q12 25 18 25M31 17H36Q36 25 30 25M24 29V35M18 35H30"/>',
+    '<path fill="currentColor" d="M14 29L11 16L19 22L24 12L29 22L37 16L34 29Z"/><path d="M15 34H33"/>'
+  ];
+  const rank=Math.max(1,n)-1;
+  const hue=['var(--mut)','var(--mut)','var(--mut)','var(--blue)','var(--blue)','var(--ok)','var(--ok)','var(--near)'][rank];
+  const ticks=Array.from({length:N},(_,i)=>`<path transform="rotate(${i*45} 24 24)" d="M24 3A21 21 0 0 1 36.93 7.45" stroke="${i<n?'currentColor':'var(--line)'}" stroke-width="3.6"/>`);
+  return `<svg class="badge" role="img" aria-label="8問中${n}問正解" viewBox="0 0 48 48" style="color:${hue}" fill="none">
+    ${ticks.join('')}<g stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${icons[rank]}</g></svg>`;
+}
 function decorateResult(){
+  if(!['exact','survive','sort'].includes(mode)){
+    const heading=$('#result .grade>div');
+    heading.classList.add('rank');
+    heading.insertAdjacentHTML('afterbegin',rankBadge(S.st.perfect));
+  }
   const root=$('#result');
   const back=document.createElement('button');
   back.dataset.play='home';back.className='return';back.textContent='← タイトルへ';
@@ -1196,9 +1240,9 @@ function layoutResult(){
     marks.append(mark);
   });
   titleBlock.after(marks);
-  root.querySelectorAll('li small').forEach((text,n)=>{
-    text.textContent=`誤差 ${S.res[n].e}cm`;
-  });
+  const list=root.querySelector('ol');
+  list.previousElementSibling.remove();
+  list.remove();
   const panel=root.querySelector('.sharebox');
   const preview=panel.querySelector('.shareprev');
   const details=document.createElement('details');
