@@ -17,216 +17,346 @@
 <meta name="twitter:description" content="シルエットのプロポーションと大きさから身長を当てるクイズ。8問・制限時間なし。みんなと正解率で競おう！">
 <meta name="twitter:image" content="https://yujiro0801-gif.github.io/shincho-suiri-game/ogp.png">
 <style>
-:root{--bg:#fdf6ee;--ink:#3b2f2a;--mut:#706053;--acc:#bf4125;--ok:#127748;--ng:#b73035;--near:#936000;--card:#fffdf9;--line:#e8dccf;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#221a17;--ink:#f5ebe0;--mut:#b3a294;--acc:#ff9a7a;--ok:#6fd3a0;--ng:#ff9d8a;--near:#e0a93e;--card:#2e2420;--line:#4a3a32;color-scheme:dark}}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.app{max-width:520px;margin:0 auto;height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:12px 16px}
-section{display:flex;flex-direction:column;flex:1;min-height:0}
-[hidden]{display:none!important}
-button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--ink);color:var(--bg);font-weight:700;min-height:48px;border-radius:999px}
-.mut{color:var(--mut)}
-
-h1{font-size:clamp(40px,12vw,56px);line-height:1.15;margin:0;font-weight:700;letter-spacing:0}
-h1 .q{color:var(--acc)}
-h2{margin:0 0 8px;font-size:22px}
-#start{justify-content:flex-start;gap:12px;overflow:auto}
-#start p{margin:0}
-
-.top{display:flex;align-items:center;gap:12px}
-#no{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
-#bar{flex:1;height:8px;background:var(--line);border-radius:999px}
-#bar i{display:block;height:100%;background:var(--acc);border-radius:999px;transition:width .3s}
-#fig{flex:1;min-height:0;max-height:min(calc(var(--vvh,100dvh) - 220px),90vw);margin:10px 0 16px;display:flex;justify-content:center;align-items:flex-end;background:#ead9c8;background-size:auto,cover;background-position:center bottom,center bottom;background-repeat:no-repeat;border-radius:16px;padding:8px 0 0}
-#fig{container-type:size}
-#fig img{
-  height:calc(var(--cm) * .5%);width:auto;max-width:100%;object-fit:contain;object-position:center bottom;
-  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.45))
-}
-@supports (height:1cqh){
-  #fig img{height:calc(var(--cm) * min(.5cqh,.75cqw))}
-}
-#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2.5vw,10px)}
-#opts button{min-width:0;min-height:72px;padding:9px 3px;font-size:clamp(22px,6.7vw,26px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-#opts b{display:block;font-size:12px;font-weight:700;color:var(--mut)}
-#opts small{font-size:13px;font-weight:400}
-#opts button.ok{background:var(--ok);border-color:var(--ok);color:var(--card)}
-#opts button.ng{background:var(--ng);border-color:var(--ng);color:var(--card)}
-#opts button:disabled b{color:inherit}
-#opts button:disabled{cursor:default}
-.qhead{margin:10px 0 0;font-size:20px;font-weight:700;text-align:center}
-.qmain{display:flex;flex-direction:column;flex:1;min-height:0}
-@media(orientation:landscape) and (max-height:500px){
-.qmain{flex-direction:row;gap:12px;align-items:stretch}
-.qmain #fig{flex:1;min-height:0;max-height:none;margin:0}
-.qmain #opts{flex:none;width:168px;grid-template-columns:1fr;align-content:center;padding-bottom:0}
-}
 :root{
-  --vvh:100vh;
-  --usable:var(--vvh);
-  --obscured:calc(var(--vvh) - var(--usable));
+  color-scheme:light;
+  --bg:#fafaf7;--field:#e9ecf1;--ink:#171a22;--mut:#585e6b;--line:#c9cdd4;
+  --blue:#254ce3;--acc:var(--blue);--ok:#007552;--near:#925500;--ng:#bd3431;
+  --paper:#fff;--sil:brightness(.77);--blue-sil:brightness(0) saturate(100%) invert(27%) sepia(95%) saturate(4318%) hue-rotate(228deg) brightness(92%);
+  --number:"Helvetica Neue",Arial,sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --gutter:clamp(16px,5.2vw,32px);--vvh:100vh;
 }
-/* 高さを過大に返す縦長端末では、操作域を上に寄せて末尾にもスクロール余地を残す。 */
-@media (max-width:540px) and (max-aspect-ratio:9/20), (max-width:480px) and (min-height:900px){
-  :root{--usable:min(var(--vvh),67vh,650px)}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#13161d;--field:#232935;--ink:#f5f5ef;--mut:#bdc4d0;
+    --line:#474e5b;--paper:#1e222d;--blue:#90adff;--ok:#60ddad;--near:#ffc05b;--ng:#ff8a80;
+    --sil:brightness(0) invert(.95);--blue-sil:brightness(0) invert(75%) sepia(38%) saturate(3152%) hue-rotate(192deg)}
 }
-#start,#result{padding-bottom:var(--obscured);scroll-padding-bottom:var(--obscured)}
-#start>*,#result>*{flex-shrink:0}
-#modal{
-  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
-    max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
-  /* 背景は画面全体に、内容は表示できる領域に。 */
-  height:var(--usable)
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,ol,figure,pre{margin:0}
+body{
+  background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%;font-feature-settings:"palt";
 }
-#modal::before{content:"";position:fixed;inset:0;background:rgba(10,14,18,.55);z-index:-1}
-.dlg{
-  position:relative;background:var(--card);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.18);
-  width:min(100%,420px);max-height:100%;padding:16px;display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px;overflow:hidden;
+html,body{height:100%;overflow:hidden}
+button,select,summary{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,select{background:none;border:1px solid var(--line);border-radius:5px;padding:0 12px;min-height:46px}
+button{font-weight:700;transition:background-color .15s,color .15s,border-color .15s}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h2[tabindex]:focus{outline:none}
+button:active{transform:translateY(1px)}
+button:disabled{cursor:default}
+button.pri{
+  --button:#254ce3;background:var(--button);color:white;border:0;display:flex;align-items:center;justify-content:center;
+  letter-spacing:.04em;gap:12px;min-height:50px;font-size:16px;padding:0 18px;white-space:nowrap;
 }
-.dlg h2{font-size:clamp(19px,6vw,25px);font-weight:700;line-height:1.35;margin:0;text-align:center}
-.dlg .more,.dlg .readout{min-height:0;overflow:auto;overscroll-behavior:contain}
-.dlg .more{padding:0 4px;--unit:.6px}
-.dlg .more:focus-visible,.dlg .readout:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.dlg .cmp{justify-content:center;margin:8px 0 14px;gap:16px}
-.dlg .cmp figure{padding:4px 6px 2px;outline:2px solid currentColor;outline-offset:3px;border-radius:10px}
-.dlg .cmp img{display:block;margin:0 auto;height:calc(var(--cm) * var(--unit))}
-.dlg .cmp figcaption{color:inherit;font-weight:700;font-size:12px}
-.dlg .hint{margin:0}
-.dlg .exp{margin:0 0 6px}
-.dlg .ruler{margin:4px 14px 8px}
-.dlg .m.p{color:var(--choice)}
-.dlg .m.p:after{background:var(--choice)}
-.dlg button{width:100%}
-@media (pointer:coarse){.key-hint{display:none}}
-.dlg h2.ok{color:var(--ok)}h2.near{color:var(--near)}.dlg h2.ng{color:var(--ng)}
-.row3{display:grid;grid-template-columns:1fr 1fr .65fr;text-align:center;gap:4px;align-items:end}
-.row3 b{display:block;font-size:clamp(16px,5.25vw,22px);line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
-.row3 .error{color:var(--mut);font-size:clamp(15px,4.5vw,18px)}
-.row3 span,.stat span{font-size:12px;color:var(--mut)}
-.ruler{position:relative;height:64px;margin:8px 8px 4px}
-.ruler:before{content:"";position:absolute;left:0;right:0;top:30px;height:4px;background:var(--line)}
-.tk{position:absolute;top:26px;width:1px;height:12px;background:var(--mut);font-size:10px}
-.tk em{position:absolute;top:13px;left:-12px;width:24px;text-align:center;font-style:normal;color:var(--mut)}
-.m{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;white-space:nowrap}
-.m:after{content:"";position:absolute;left:50%;width:3px;margin-left:-1px;height:18px}
-.m.h{top:0;color:var(--ok)}.m.h:after{top:16px;background:var(--ok)}
-.m.p{bottom:-4px;color:var(--acc)}.m.p:after{bottom:16px;background:var(--acc)}
-.exp{font-size:14px;margin:10px 0 12px}
-.hint{font-size:13px;color:var(--mut);margin:0 0 12px}
-.cmp{grid-column:2/4;display:flex;gap:18px;align-items:flex-end;margin-top:6px}
-.cmp figure{margin:0;text-align:center}
-.cmp img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255,255,255,.4))}
-.cmp figcaption{font-size:11px;color:var(--mut);margin-top:2px;white-space:nowrap}
-p,.prep,.exp,.stat span{text-wrap:balance}
-#result{overflow:auto;gap:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--card);border-radius:16px;padding:8px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-select{font:inherit;padding:10px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
-.attr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.attr label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-.prep{border:2px dashed var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
-.prep b{font-size:15px}
-.grow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
-.grow b{font-size:16px}
-.gbig{font-size:34px;font-weight:700;line-height:1.1}
-.gbar{height:10px;background:var(--line);border-radius:999px;overflow:hidden;margin:4px 0 10px}
-.gbar i{display:block;height:100%;background:var(--acc);border-radius:999px}
-ol{margin:0;padding:0;list-style:none;counter-reset:r}
-li{counter-increment:r;display:grid;grid-template-columns:28px 1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line)}
-li:before{content:counter(r);font-weight:700;color:var(--mut)}
-li small{grid-column:2/4;color:var(--mut);font-size:12px;text-wrap:balance}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom) + var(--obscured));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;max-width:calc(100vw - 32px);text-align:center}
-
-.catch{margin:0;font-weight:700;font-size:18px}
-.qline{margin:4px 0 0;font-weight:700;font-size:clamp(22px,6.5vw,28px);color:var(--acc)}
-.forty{margin:0;font-weight:700;text-align:center;text-wrap:wrap;word-break:keep-all}.forty span{color:var(--acc)}
-.verline{display:flex;justify-content:flex-end;margin-bottom:-8px}
-.verline #ver{font-size:11px;color:var(--mut);letter-spacing:.03em}
-.hero{flex:none;display:flex;align-items:stretch;gap:14px;background:linear-gradient(180deg,#fff8ef,#ffe7cf);border:2px solid var(--line);border-radius:20px;padding:10px 16px 0;overflow:hidden;color:#3b2f2a}
-.hero-ruler{position:relative;flex:none;width:52px;align-self:stretch;border-left:3px solid #3b2f2a;background:repeating-linear-gradient(to top,#3b2f2a 0 2px,transparent 2px 10px) left/14px 100% no-repeat}
-.hero-ruler b{position:absolute;left:26px;transform:translateY(-50%);font-size:12px;color:#3b2f2a;font-variant-numeric:tabular-nums}
-.hero-ruler b:last-child{transform:translateY(-100%)}
-.herofigs{flex:1;display:flex;align-items:flex-end;justify-content:space-evenly;gap:6px}
-.herofigs .hf{display:flex;flex-direction:column;align-items:center;gap:2px}
-.herofigs img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.45))}
-.herofigs .qm{background:#bf4125;color:#fff;font-weight:700;font-size:13px;border-radius:999px;padding:1px 9px;margin-bottom:8px}
-#bsil{font-size:20px;min-height:56px}
-.sharebox{border:2px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
-.sharebox h2{margin:0}
-.shareprev{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
-.shareprev span{font-size:12px;color:var(--mut)}
-.shareprev pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font:inherit;font-size:14px}
-.share-x{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font-size:18px;font-weight:700;background:#000;color:#fff;border:2px solid var(--ink);border-radius:999px}
-.share-x svg{flex:none}
-.dlg.pop{animation:dlgpop .45s cubic-bezier(.2,1.4,.4,1)}
-@keyframes dlgpop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
-.dlg.pop h2.ok{animation:okpulse .5s ease}
-@keyframes okpulse{0%{transform:scale(.8)}55%{transform:scale(1.12)}100%{transform:scale(1)}}
-.confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:20px;z-index:2}
-.confetti i{position:absolute;top:-14px;display:block;animation-name:cf-fall;animation-timing-function:linear;animation-fill-mode:forwards}
-@keyframes cf-fall{0%{transform:translateY(0) rotate(0deg);opacity:1}85%{opacity:1}100%{transform:translateY(360px) rotate(540deg);opacity:0}}
-@media(prefers-reduced-motion:reduce){#bar i{transition:none}.dlg.pop,.dlg.pop h2.ok{animation:none}.confetti{display:none}}
-@media(max-height:620px){h1{font-size:44px}#opts button{min-height:60px}}@media(max-height:660px){#start{gap:8px}#start h1{font-size:36px}.catch{font-size:16px}}
-.herofigs{min-width:0}
-.herofigs img{height:calc(var(--cm) * min(.17vw,.75px))}
-@media (max-width:375px){
-  .forty{word-break:normal;text-wrap:balance}
-  .hero{padding-inline:8px;gap:6px}
-  .hero-ruler{width:48px}
-  .herofigs{gap:2px}
-  .herofigs .qm{padding-inline:6px}
-  .acts button{padding-inline:4px;font-size:15px}
-  .dlg{padding:12px;gap:7px}
-  .row3 span{font-size:11px}
+.pri:after{
+  content:"";width:22px;height:18px;flex:none;background:currentColor;
+  clip-path:polygon(0 44%,82% 44%,51% 7%,59% 0,100% 50%,59% 100%,51% 93%,82% 56%,0 56%);
 }
-@media (max-height:660px), (max-width:540px) and (max-aspect-ratio:9/20), (max-width:480px) and (min-height:900px){
-  #start{gap:8px}
-  .dlg{gap:6px;padding:12px}
-  .dlg .more{--unit:.49px}
-  .dlg .exp,.dlg .hint{font-size:13px;line-height:1.4}
-  .dlg .ruler{margin-block:0 6px}
+.mut{color:var(--mut)}
+.app,#modal{position:fixed;inset:0;height:var(--vvh);background:var(--bg)}
+section,#modal{
+  overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  padding:max(16px,env(safe-area-inset-top)) max(var(--gutter),env(safe-area-inset-right))
+    max(32px,env(safe-area-inset-bottom)) max(var(--gutter),env(safe-area-inset-left));
 }
-@media (orientation:landscape) and (max-height:500px) and (min-width:520px){
-  .dlg{width:min(100%,830px);grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);
-       grid-template-rows:auto minmax(0,1fr) auto;gap:8px 14px;padding:12px}
-  .dlg .more{grid-area:1/2/4/3;--unit:clamp(.36px,.13vh,.58px);padding-inline:8px}
-  .dlg h2{font-size:clamp(16px,2.9vw,24px)}
-  .row3 b{font-size:clamp(15px,2.7vw,22px)}
-  .row3 span{font-size:clamp(10px,1.55vw,12px)}
-  .row3 .error{font-size:clamp(14px,2.25vw,18px)}
-  .dlg .readout{align-self:center;max-height:100%}
-  .dlg .exp,.dlg .hint{font-size:clamp(12px,1.7vw,14px)}
-  .dlg .cmp figcaption{font-size:11px}
+section{height:100%}
+#start>*,#quiz>*,#result>*,.dlg{width:min(100%,516px);margin-inline:auto}
+.mast{display:flex;align-items:center;justify-content:space-between;min-height:26px}
+.wordmark{display:flex;align-items:center;gap:9px;font:800 12px/1 var(--number);letter-spacing:.13em;color:var(--ink)}
+.wordmark svg{height:21px;width:24px;color:var(--blue)}
+#ver,#no,.count{color:var(--mut);font:500 12px/1 var(--mono);letter-spacing:.04em}
+#no,.count{color:var(--ink);font-weight:700;font-size:15px}
+#start .mast{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.intro{padding:22px 0 18px}
+h1{font-size:clamp(36px,12.1vw,68px);font-weight:900;line-height:1.15;letter-spacing:-.055em;white-space:nowrap;-webkit-text-stroke:.02em}
+.intro p{font-size:clamp(14px,3.9vw,18px);margin-top:9px;font-weight:500;letter-spacing:.03em}
+.hero,.comparison,#fig{background-color:var(--field);position:relative;isolation:isolate}
+.hero{
+  height:clamp(161px,min(52vw,25vh),264px);border-bottom:2px solid var(--ink);
+  display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
 }
-@media (max-height:360px){
-  #modal{padding-block:6px}
-  .dlg{padding-block:9px;gap:5px 12px}
-  .dlg .exp,.dlg .hint{line-height:1.3}
-  .dlg .cmp{margin-bottom:10px}
-  .dlg .more{--unit:.36px}
-  .qhead{font-size:18px;margin-top:2px}
-  #opts button{min-height:48px;padding-block:4px;font-size:22px}
+.scale{
+  background:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 20px) left bottom/100% 100% no-repeat,
+    repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 4px) left bottom/50% 100% no-repeat;
+  width:14px;color:var(--mut);opacity:.74;
+}
+.hero .scale{position:absolute;left:0;height:100%}
+.herofigs{position:absolute;inset:0 14% 0 7%;display:flex;justify-content:space-around;align-items:flex-end}
+.herofigs img,.model img,#fig img,.cmp img{display:block;filter:var(--sil);object-fit:contain;object-position:center bottom}
+.herofigs img{position:absolute;bottom:-.7%;height:calc(var(--cm)*.46%);width:auto;transform:translateX(-50%)}
+.herofigs img:first-child{left:16.667%}
+.herofigs img:nth-child(2){left:50%;filter:var(--blue-sil)}
+.herofigs img:last-child{left:83.333%}
+.measure{
+  position:absolute;inset:15.4% 7% 0 auto;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;color:var(--blue);font:700 13px/1.05 var(--number)
+}
+.measure b{font-size:27px;letter-spacing:-.05em}
+.measure:before,.measure:after{content:"";width:1px;background:currentColor;flex:1;margin-block:0 6px}
+.measure:after{margin-block:7px 0}
+.hero:after{content:"";position:absolute;top:15.4%;left:46.5%;right:calc(7% + 4px);border-top:1px dashed var(--blue)}
+#start .format{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:12px 0 19px;font-size:13px;white-space:nowrap}
+.format strong+strong{border-left:1px solid var(--line);padding-left:9px}
+.format span{margin-left:auto;color:var(--mut);font-size:clamp(11px,3vw,13px)}
+.attr{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.attr label{display:block;font-size:13px;font-weight:600}
+.attr label:after{content:"任意";color:var(--mut);font-size:11px;font-weight:400;margin-left:7px}
+.attr>div{min-width:0}
+select{width:100%;margin-top:4px;border-color:var(--line);background:var(--paper);font-size:16px}
+#start #bsil{margin-top:18px;margin-bottom:16px;min-height:56px;font-size:18px;position:relative}
+#bsil:after{position:absolute;right:22px}
+#start p.mut{margin:8px auto 0!important;line-height:1.65;font-size:12px;letter-spacing:.02em}
+#start #cr{border-top:1px solid var(--line);padding-top:12px;margin-top:16px!important}
+.steps{display:flex;gap:4px;padding-top:12px}
+.steps i{flex:1;height:3px;background:var(--line)}
+.steps .done{background:var(--ink)}
+.steps .here{background:var(--blue)}
+#quiz .qhead{font-weight:800;letter-spacing:.015em;font-size:clamp(21px,5.9vw,29px);line-height:1.35;padding:19px 0 15px}
+#fig{
+  container-type:size;display:flex;align-items:flex-end;justify-content:center;
+  height:min(84vw,310px,calc(var(--vvh) - 225px));min-height:145px;
+}
+#fig:before,#fig:after{
+  content:"";position:absolute;inset:14px;pointer-events:none;
+  background:linear-gradient(currentColor 0 0) left top/13px 1px,
+    linear-gradient(currentColor 0 0) left top/1px 13px,linear-gradient(currentColor 0 0) right bottom/13px 1px,
+    linear-gradient(currentColor 0 0) right bottom/1px 13px;
+  background-repeat:no-repeat;color:var(--mut);opacity:.65;
+}
+#fig:after{transform:scaleX(-1)}
+#fig img{height:calc(var(--cm)*.5%);width:auto;max-width:100%}
+@supports (height:1cqh){#fig img{height:calc(var(--cm) * min(.5cqh,.75cqw))}}
+#opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#opts button{
+  min-width:0;min-height:76px;padding:7px 3px;border:1px solid var(--ink);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+}
+#opts b{color:var(--blue);font:700 13px/1 var(--mono)}
+#opts span,.value b{font:700 clamp(26px,7.5vw,37px)/1 var(--number);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#opts small,.value small{font-size:14px;margin-left:3px;font-weight:500;letter-spacing:0}
+@media(hover:hover){
+  button.pri:hover{background:#1736b3}
+  #opts button:hover{border-color:var(--blue);background:var(--blue);color:var(--bg)}
+  #opts button:hover b{color:inherit}
+  .acts button:hover,summary:hover{color:var(--blue);border-color:var(--blue)}
+}
+/* 判定は独立した画面として上から組む。進行は比較図の高さに左右されない。 */
+#modal{z-index:2}
+.verdict,#result>h2:first-child{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  position:sticky;top:0;z-index:2;background:var(--bg);padding:19px 0;
+}
+.verdict h2,#result>h2{font-size:clamp(23px,6.8vw,31px);font-weight:800;letter-spacing:.025em;line-height:1.3}
+.verdict h2 small{display:block;color:var(--mut);font:500 14px/1.3 var(--number);margin-top:4px;letter-spacing:.015em}
+.verdict{flex-wrap:wrap}
+.verdict button,.verdict h2{flex:none}
+.ok{color:var(--ok)}.near{color:var(--near)}.ng{color:var(--ng)}
+.readout{position:relative;overflow:hidden;background:var(--field)}
+.row3{display:flex;justify-content:space-around;align-items:center;padding:17px 0 8px}
+.value{text-align:center}
+.value span{display:block;font-size:13px;font-weight:600;letter-spacing:.02em}
+.value i{font:700 16px var(--number)}
+.value b{display:block;font-size:clamp(32px,9vw,44px);margin-top:3px}
+.value small{font-size:16px}
+.comparison{height:clamp(164px,min(58vw,32vh),295px);display:flex;align-items:flex-end;justify-content:space-around;border-bottom:1px solid var(--ink);overflow:hidden}
+.comparison .scale{position:absolute;left:50%;transform:translateX(-50%);height:100%;width:11px;opacity:.45}
+.model{position:relative;width:50%;height:calc(var(--cm)*.5%)}
+/* 画像の上下には各3pxの透明な余白がある。足元と頭頂の線を実像に揃える。 */
+.model img{width:auto;height:100%;position:absolute;bottom:-.9375%;left:50%;transform:translateX(-50%)}
+.model i{position:absolute;top:1.8%;width:40%;border-top:1px dashed currentColor}
+.model:first-child i{left:55%}
+.model:last-child i{right:55%}
+.model:only-child i{display:none}
+.more{margin-top:20px;font-size:14px}
+.delta{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.delta b{font:700 18px var(--number)}
+.hint{color:var(--mut);line-height:1.75;margin-top:14px;letter-spacing:.02em;text-wrap:balance}
+.more .hint:before{content:"見抜くコツ";color:var(--ink);font-weight:700;margin-right:1em}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:5px;height:9px;animation:fall 1s ease-in forwards}
+@keyframes fall{to{transform:translateY(390px) rotate(480deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.confetti{display:none}button{transition:none}}
+/* 記録と振り返り */
+#result>h2:first-child{padding-top:4px;position:static;box-shadow:none;border-bottom:1px solid var(--ink)}
+#result>h2:first-child .pri{min-height:46px;font-size:15px}
+#result>h2:first-child .pri:after{width:18px}
+#result .grade{text-align:left!important;margin:24px auto 14px!important}
+.grade>div:first-child{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:clamp(27px,7.9vw,39px)!important;
+  font-weight:800!important;letter-spacing:-.04em;
+}
+.grade>div:first-child span{font-size:16px!important;letter-spacing:.01em;color:var(--blue)}
+.grade .mut{margin-top:6px;font-size:14px!important}
+#result .marks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:14px}
+.marks span{display:grid;place-items:center;font:700 18px var(--number);height:36px;background:var(--field)}
+#result>p.mut{margin:12px auto!important}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line);padding:12px 0}
+.stat{text-align:center;padding:6px 0}
+.stat:nth-child(2){display:none}
+.stat:nth-child(3){order:-1}
+.stat span{display:block;color:var(--mut);font-size:12px}
+.stat b{font:700 clamp(20px,6vw,28px)/1.45 var(--number);letter-spacing:-.025em}
+.sharebox{display:grid;grid-template-columns:1fr;gap:9px;padding:22px 0}
+.sharebox h2{font-size:17px;margin-bottom:4px}
+.share-x{display:flex;align-items:center;justify-content:center;gap:10px;background:#101115;border-color:#101115;color:white}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.acts button{font-size:14px}
+details{font-size:13px;color:var(--mut)}
+summary{padding:8px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding-bottom:12px}
+#result>h2:not(:first-child){font-size:20px;padding:12px 0}
+#result>.hint{margin-inline:auto!important}
+ol{list-style:none;padding:0;counter-reset:q}
+li{counter-increment:q;display:grid;grid-template-columns:26px 1fr auto;gap:2px 6px;align-items:center;border-top:1px solid var(--line);padding:14px 0}
+li:before{grid-row:1/3;content:counter(q,decimal-leading-zero);color:var(--mut);font:500 12px var(--mono)}
+li>span{display:none}
+li>b{grid-column:2;align-self:end}
+li small{grid-column:2;align-self:start;color:var(--mut);font-size:13px}
+li .cmp{grid-area:1/3/3/4;display:flex;align-items:flex-end;gap:16px;font-size:12px}
+.cmp figure{text-align:center}
+.cmp img{margin:auto}
+.prep{margin:24px auto 12px;border-top:2px solid var(--ink);padding-top:16px;font-size:14px;line-height:1.7}
+.grow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.gbig{font:bold 28px var(--number)}
+.gbar{height:9px;background:var(--field);margin:4px 0 10px}
+.gbar i{display:block;height:100%;background:var(--blue)}
+#toast{position:fixed;z-index:4;left:50%;top:20%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:14px;padding:12px 16px;border-radius:4px}
+/* 短い画面でも先に操作できる高さに。見えない部分は上に送って読める。 */
+@media(max-width:740px) and (orientation:portrait){
+  section,#modal{
+    --clearance:max(35vh,calc(var(--vvh) - 510px),env(safe-area-inset-bottom));
+    padding-bottom:var(--clearance);scroll-padding-bottom:var(--clearance);
+  }
+  #start .mast{padding-bottom:8px}
+  .intro{padding:16px 0 14px}
+  h1{font-size:clamp(36px,12.1vw,53px)}
+  .intro p{margin-top:6px}
+  .hero{height:clamp(144px,min(45vw,23vh),183px)}
+  #start .format{padding:10px 0 12px}
+  #start #bsil{margin-top:12px;min-height:52px}
+  #quiz .qhead{padding:14px 0}
+  .verdict{top:-16px}
+}
+@media(max-width:375px){
+  .intro{padding:16px 0}
+  #start .format{gap:6px;padding-block:10px 14px}
+  .format strong+strong{padding-left:6px}
+  .format span{font-size:11px}
+  .attr{gap:10px}
+  select{font-size:15px;padding-inline:6px}
+  #opts{gap:6px}
+  .verdict button{padding-inline:12px;gap:8px;font-size:15px}
+  .verdict h2{font-size:22px}
+  .wordmark{font-size:11px}
+  .grade>div:first-child span{font-size:13px!important}
+  .grid{grid-template-columns:repeat(2,1fr);row-gap:4px}
+  li{font-size:14px;grid-template-columns:20px 1fr auto}
+  li .cmp{gap:5px;font-size:10px}
+  li small{font-size:12px}
+}
+@media(max-height:710px) and (orientation:portrait){
+  .intro{padding:14px 0}
+  .hero{height:min(42vw,172px)}
+  #start #bsil{min-height:49px;margin-block:12px}
+  #quiz .qhead{padding:12px 0}
+  #fig{height:min(78vw,300px,calc(var(--vvh) - 214px))}
+  #opts button{min-height:65px}
+  .verdict{padding-block:13px}
+  .more{margin-top:12px}
+  .delta{padding-bottom:8px}
+  .more .hint{margin-top:10px}
+}
+@media(min-width:741px) and (min-height:541px){
+  section,#modal{padding-top:clamp(28px,6vh,72px)}
+  #start{
+    display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(42px,6vw,85px);
+    align-content:start;max-width:1140px;margin:auto;padding-inline:clamp(32px,5vw,70px);
+  }
+  #start>*{grid-column:2;width:100%}
+  #start .mast{grid-column:1/-1;margin-bottom:clamp(28px,6vh,72px);padding-bottom:18px}
+  #start .hero{grid-column:1;grid-row:2/9;height:auto;max-height:min(38vw,436px);align-self:stretch}
+  #start .intro{padding:8px 0 26px}
+  h1{font-size:clamp(39px,5.65vw,67px)}
+  .intro p{font-size:clamp(15px,1.48vw,19px)}
+  #start .format{border-top:1px solid var(--line);padding:18px 0 24px}
+  .format span{font-size:clamp(11px,1.3vw,14px)}
+  #start #bsil{margin:22px 0 18px}
+  #start #cr{grid-column:1/-1;margin-top:24px!important}
+  .hero .scale{width:22px}
+  .measure{right:5%}
+  .measure b{font-size:36px}
+  .hero:after{right:calc(5% + 6px)}
+  #fig{height:min(56vh,546px,calc(var(--vvh) - 275px))}
+  .verdict{padding-block:28px}
+  .comparison{height:min(40vh,348px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+  section,#modal{padding-block:10px}
+  #start .mast,#quiz>*,.dlg{width:min(100%,820px)}
+  #start{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-content:start;max-width:900px;margin:auto}
+  #start>*{grid-column:2}
+  #start .mast{grid-column:1/-1;padding-bottom:8px}
+  #start .hero{grid-column:1;grid-row:2/6;height:auto;max-height:36vw;margin-top:12px}
+  #start p.mut{grid-column:1/-1;width:100%}
+  .intro{padding:13px 0 5px}
+  h1{font-size:clamp(28px,5vw,45px)}
+  .intro p{font-size:12px}
+  #start .format{padding-block:6px 10px;font-size:11px;white-space:normal}
+  .format span{font-size:10px}
+  .format strong{flex:none}
+  .attr{gap:8px}
+  .attr label{font-size:11px}
+  select{font-size:13px;padding-inline:3px;min-height:38px}
+  #start #bsil{margin-block:10px 0;min-height:44px;font-size:16px}
+  .steps{padding-top:5px}
+  #quiz .qhead{font-size:19px;padding:6px 0}
+  .qmain{display:grid;grid-template-columns:1fr 32%;gap:18px}
+  #fig{height:calc(var(--vvh) - 104px - env(safe-area-inset-bottom))}
+  #opts{grid-template-columns:1fr;margin-top:0;gap:7px}
+  #opts button{min-height:44px;padding:2px 6px;flex-direction:row;gap:14px}
+  #opts span{font-size:24px}
+  .dlg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;grid-template-rows:auto auto auto 1fr}
+  .dlg .mast,.dlg .steps{grid-column:1/-1}
+  .verdict{padding:12px 0;position:static;gap:6px}
+  .verdict h2{font-size:clamp(17px,3vw,24px)}
+  .verdict h2 small{font-size:12px}
+  .verdict button{padding-inline:10px;gap:7px;font-size:14px;min-height:46px}
+  .verdict button:after{width:16px}
+  .readout{grid-area:3/2/5/3;align-self:start;margin-top:12px}
+  .row3{padding-top:8px}
+  .value b{font-size:24px}
+  .value span,.value small{font-size:12px}
+  .comparison{height:clamp(114px,calc(var(--vvh) - 148px),284px)}
+  .more{grid-area:4/1;margin-top:2px;font-size:13px}
+  .delta{padding-bottom:8px}
+  .delta b{font-size:15px}
+  .more .hint{margin-top:8px}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <section id="start">
-  <div class="verline"><span id="ver"></span></div>
-  <h1><span class="q">身長</span>推理ゲーム</h1>
-  <p class="qline">何センチか当てれるかな？</p>
-  <p class="catch">プロポーションと大きさで見抜け！</p>
-  <div class="hero" aria-hidden="true">
-    <div class="hero-ruler"><b style="top:0%">190</b><b style="top:25%">180</b><b style="top:50%">170</b><b style="top:75%">160</b><b style="top:100%">150</b></div>
-    <div class="herofigs" id="herofigs"></div>
+  <header class="mast">
+    <span class="wordmark" aria-hidden="true">
+      <svg viewBox="0 0 30 25" width="30" height="25" fill="currentColor">
+        <path d="M1 1h8v9h10V1h8v23h-8v-9H9v9H1v-3h4v-2H1v-3h6v-2H1v-3h4V9H1V6h6V4H1z"/>
+      </svg>HEIGHT QUIZ
+    </span>
+    <span id="ver"></span>
+  </header>
+  <div class="intro">
+    <h1>身長推理ゲーム</h1>
+    <p>シルエットだけで、身長を当てられる？</p>
   </div>
-  <p class="forty">登場するのは成人男性40人のシルエットです。その中から<span>ランダム</span>で<span>8題</span>出題されます。</p>
+  <div class="hero" aria-hidden="true">
+    <div class="scale"></div>
+    <div class="herofigs" id="herofigs"></div>
+    <div class="measure"><b>?</b><span>cm</span></div>
+  </div>
+  <div class="format"><strong>全8問</strong><strong>3択</strong><span>成人男性40人からランダムに出題</span></div>
   <div class="attr">
     <div><label for="g">あなたの性別</label><select id="g"><option value="">回答しない</option><option>男性</option><option>女性</option><option>その他</option></select></div>
     <div><label for="ag">あなたの年代</label><select id="ag"><option value="">回答しない</option><option>10代</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代以上</option></select></div>
@@ -234,13 +364,16 @@ li small{grid-column:2/4;color:var(--mut);font-size:12px;text-wrap:balance}
   <button class="pri" id="bsil" data-a="start">スタート</button>
   <p class="mut" style="margin:0;font-size:12px">性別・年代は統計のためだけに使います。<br>個人を特定しません。回答しなくても遊べます。</p>
   <p class="mut" style="margin:0;font-size:12px">プレイ結果（各問の正解・回答・誤差と正解率）は、全体の集計のためだけにGoogleスプレッドシートへ匿名で保存されます。性別・年代は回答した場合のみ送られます。名前や連絡先など、個人を特定する情報は含まれません。</p>
-  <p id="cr" class="mut" style="margin:0;font-size:12px"></p>
-  <p class="mut" style="margin:0;font-size:12px"></p>
+  <p id="cr" class="mut"></p>
 </section>
 
 <section id="quiz" hidden>
-  <div class="top"><span id="no"></span><div id="bar"><i></i></div></div>
-  <h2 class="qhead" id="prompt" aria-labelledby="no prompt" tabindex="-1">この人の身長はどれ？</h2>
+  <header class="mast">
+    <span class="wordmark" aria-hidden="true"></span>
+    <span id="no"></span>
+  </header>
+  <div id="bar" class="steps" aria-hidden="true"></div>
+  <h2 class="qhead" id="prompt" aria-labelledby="no prompt" tabindex="-1">この人の身長は？</h2>
   <div class="qmain"><div id="fig"></div><div id="opts"></div></div>
 </section>
 
@@ -260,7 +393,8 @@ const L=SIL;
 // v2.1 表示領域追従 / v2.2 ステージ上限 / v2.3 正解と回答の色分け
 // v2.4 実寸表示・ダミーの範囲・スマホ表示と操作性を改善
 // v2.5 どの選択肢も正解になれる出題へ変更し、正解位置を均等化
-const VERSION='2.5';
+// v2.6 判定の横に進行ボタンを移し、身長計をモチーフに全画面を刷新
+const VERSION='2.6';
 let lastHeight=0;
 function fitVH(){
   const h=Math.round(window.visualViewport?.height || window.innerHeight);
@@ -349,51 +483,71 @@ function start(){
   show('quiz');
   render();
 }
-function render(){const q=S.q[S.i];$('#no').textContent=`${S.i+1} / ${N}`;$('#bar i').style.width=`${S.i*100/N}%`;
-$('#fig').style.backgroundImage='radial-gradient(ellipse 55% 26px at 50% 100%, rgba(0,0,0,.32), rgba(0,0,0,0) 70%)';$('#fig').replaceChildren(fig(q.p));
-$('#opts').innerHTML=q.o.map((h,k)=>`<button data-a="ans" data-k="${k}" aria-label="${'ABC'[k]} ${h}センチ"><b>${'ABC'[k]}</b>${h}<small>cm</small></button>`).join('');
-S.lock=false;
-$('#prompt').focus({preventScroll:true});
+const brand=$('#start .wordmark').innerHTML;
+$('#quiz .wordmark').innerHTML=brand;
+function progress(){
+  return Array.from({length:N},(_,n)=>`<i class="${n<S.i?'done':n===S.i?'here':''}"></i>`).join('');
+}
+function render(){
+  const q=S.q[S.i];
+  $('#quiz').scrollTop=0;
+  $('#no').textContent=`${S.i+1} / ${N}`;
+  $('#bar').innerHTML=progress();
+  $('#fig').replaceChildren(fig(q.p));
+  $('#opts').innerHTML=q.o.map((h,k)=>`<button data-a="ans" data-k="${k}" aria-label="${'ABC'[k]} ${h}センチ"><b>${'ABC'[k]}</b><span>${h}<small>cm</small></span></button>`).join('');
+  S.lock=false;
+  $('#prompt').focus({preventScroll:true});
 }
 function answer(k){if(S.lock)return;S.lock=true;const q=S.q[S.i],pk=q.o[k],h=L[q.p][1],e=Math.abs(pk-h);const wrong=q.o.filter(v=>v!==h),near=e>0&&e===Math.min(...wrong.map(v=>Math.abs(v-h)));S.res.push({p:q.p,pk,h,e,near});
 document.querySelectorAll('#opts button').forEach((b,j)=>{b.disabled=true;if(q.o[j]===h)b.classList.add('ok');else if(j===k)b.classList.add('ng')});
 modal(q.p,pk,h,e,near)}
-function modal(i,pk,h,e,near){const lo0=Math.min(pk,h)-6,hi0=Math.max(pk,h)+6,mid=(lo0+hi0)/2,sp=Math.max(hi0-lo0,20),lo=mid-sp/2,hi=mid+sp/2,pos=v=>(v-lo)/(hi-lo)*100;
-let tk='';for(let t=Math.ceil(lo/5)*5;t<=hi;t+=5)tk+=`<span class="tk" style="left:${pos(t)}%"><em>${t}</em></span>`;
-const d=h-AVG,same=pk===h,
-v=e===0?'ピッタリ正解！':near?`ニアピン！あと${e}cmだった`:`不正解・誤差${e}cm`,
-mk=same?`<span class="m h" style="left:${pos(h)}%">正解・回答 ${h}</span>`:`<span class="m h" style="left:${pos(h)}%">正解 ${h}</span><span class="m p" style="left:${pos(pk)}%">あなた ${pk}</span>`;
-const last=S.i===N-1;
-const hint=same?'見抜くコツ：大きさと等身の両方を見るのがポイントです。':pk>h?'見抜くコツ：大きさに惑わされず、頭の大きさに対する体のバランスも見てみましょう。':'見抜くコツ：画面での背の高さは身長に比例しています。大きさも手がかりにしましょう。';
-const choice=same?'var(--ok)':near?'var(--near)':'var(--ng)';
-const symbol=same?'✓':near?'△':'✕';
-const figure=(height,color,label)=>`<figure style="color:${color}">
-  <img src="${L[i][6]}" style="--cm:${height}" alt="">
-  <figcaption>${label} ${height}cm</figcaption></figure>`;
-const dlg=$('#modal .dlg');
-dlg.style.setProperty('--choice',choice);
-dlg.innerHTML=`<h2 id="mv" class="${same?'ok':near?'near':'ng'}">${v}</h2>
-<div class="readout">
-  <div class="row3" id="answer-summary">
-    <div><span>正解</span><b style="color:var(--ok)">✓ ${h}cm</b></div>
-    <div><span>${near?'あなた・ニアピン':'あなた'}</span><b style="color:var(--choice)">${symbol} ${pk}cm</b></div>
-    <div><span>誤差</span><b class="error">${e}cm</b></div>
+function modal(i,pk,h,e,near){
+  const same=e===0, last=S.i===N-1;
+  const state=same?'ok':near?'near':'ng';
+  const verdict=same?'正解':near?'ニアピン':'不正解';
+  const symbol=same?'✓':near?'△':'×';
+  const d=h-AVG;
+  const height=(label,value,color,mark)=>`<div class="value" style="color:var(--${color})">
+    <span><i aria-hidden="true">${mark}</i> ${label}</span><b>${value}<small>cm</small></b>
+  </div>`;
+  const model=(value,kind)=>`<div class="model ${kind}" style="--cm:${value}">
+    <img alt="" src="${L[i][6]}"><i></i>
+  </div>`;
+  const dlg=$('#modal .dlg');
+  dlg.innerHTML=`<header class="mast">
+    <span class="wordmark" aria-hidden="true">${brand}</span>
+    <span class="count">${S.i+1} / ${N}</span>
+  </header>
+  <div class="steps" aria-hidden="true">${progress()}</div>
+  <div class="verdict">
+    <h2 id="mv" class="${state}">${verdict}<small>誤差 ${e}cm</small></h2>
+    <button class="pri" data-a="next">${last?'結果を見る':'次の問題へ'}</button>
   </div>
-  <div class="ruler" aria-hidden="true">${tk}${mk}</div>
-</div>
-<div class="more">
-  <div class="cmp">
-    ${figure(h,'var(--ok)',same?'✓ 正解・回答':'✓ 正解')}
-    ${same?'':figure(pk,choice,symbol+' あなた')}
+  <div class="readout">
+    <div class="row3" id="answer-summary">
+      ${height(same?'正解・あなたの回答':'正解',h,'ok','✓')}
+      ${same?'':height('あなたの回答',pk,state,symbol)}
+    </div>
+    <div class="comparison" aria-hidden="true">
+      ${model(h,'ok')}
+      ${same?'':`<div class="scale"></div>${model(pk,state)}`}
+    </div>
   </div>
-  <p class="exp">${L[i][2]}。この40人の平均（約${AVG}cm）より${d>0?'+':''}${d}cm。${TIPS[i%TIPS.length]}</p>
-  <p class="hint">${hint}</p>
-</div>
-<button class="pri" data-a="next">${last?'結果を見る':'次の問題へ'}<span class="key-hint">（Enter）</span></button>`;
-dlg.classList.toggle('pop',same);
-if(same && !matchMedia('(prefers-reduced-motion: reduce)').matches){const cols=['#e85d3d','#f2b749','#2e9e6b','#ff9a7a','#ffe9a8'];let cf='<div class="confetti" aria-hidden="true">';for(let n=0;n<42;n++){const w=6+Math.floor(Math.random()*6);cf+=`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[n%cols.length]};width:${w}px;height:${w+4}px;border-radius:${n%3===0?'50%':'2px'};animation-duration:${(1.4+Math.random()*1.2).toFixed(2)}s;animation-delay:${(Math.random()*0.5).toFixed(2)}s"></i>`}dlg.insertAdjacentHTML('afterbegin',cf+'</div>')}
+  <div class="more">
+    <p class="delta">40人の平均（約${AVG}cm）との差 <b>${d>0?'+':''}${d} cm</b></p>
+    <p class="hint">${TIPS[i%TIPS.length]}</p>
+  </div>`;
+  dlg.classList.toggle('pop',same);
+if(same && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const colors=['#3559db','#25a17a','#ecad41'];
+  const pieces=Array.from({length:42},(_,n)=>
+    `<i style="left:${n*2.4}%;background:${colors[n%3]};animation-delay:${(n*7%13)*24}ms"></i>`);
+  dlg.querySelector('.readout').insertAdjacentHTML('beforeend',
+    `<div class="confetti" aria-hidden="true">${pieces.join('')}</div>`);
+}
 $('#quiz').inert=true;
 $('#modal').hidden=false;
+$('#modal').scrollTop=0;
 $('#modal [data-a=next]').focus({preventScroll:true});
 }
 function next(){
@@ -402,6 +556,7 @@ function next(){
   $('#quiz').inert=false;
   if(++S.i<N){render();return}
   finish();
+  layoutResult();
   const result=$('#result');
   result.scrollTop=0;
   const heading=result.querySelector('h2');
@@ -464,6 +619,38 @@ function copy(){const t=txt()+'\n'+S.res.map((r,k)=>`Q${k+1} 正解${r.h}／回�
 const ok=()=>toast('コピーしました');
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>old(t));else old(t);
 function old(t){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{if(document.execCommand('copy'))ok();else toast('コピーできませんでした')}catch{toast('コピーできませんでした')}a.remove()}}
+function layoutResult(){
+  const root=$('#result'), heading=root.querySelector('h2');
+  const titleBlock=heading.nextElementSibling;
+  titleBlock.className='grade';
+  titleBlock.querySelector('span').textContent=`正解率 ${S.st.rate}%`;
+  const restart=root.querySelector('[data-a=start]');
+  restart.textContent='もう一度';
+  heading.textContent='結果';
+  heading.append(restart);
+  const marks=document.createElement('div');
+  marks.className='marks';
+  S.res.forEach((r,n)=>{
+    const mark=document.createElement('span');
+    mark.className=r.e===0?'ok':r.near?'near':'ng';
+    mark.textContent=r.e===0?'✓':r.near?'△':'×';
+    mark.setAttribute('role','img');
+    mark.setAttribute('aria-label',`第${n+1}問 ${r.e===0?'正解':r.near?'ニアピン':'不正解'}`);
+    marks.append(mark);
+  });
+  titleBlock.after(marks);
+  root.querySelectorAll('li small').forEach((text,n)=>{
+    text.textContent=`誤差 ${S.res[n].e}cm`;
+  });
+  const panel=root.querySelector('.sharebox');
+  const preview=panel.querySelector('.shareprev');
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=preview.firstElementChild.textContent;
+  details.append(summary,preview.querySelector('pre'));
+  preview.remove();
+  panel.append(details);
+}
 let tm;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,1800)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -479,7 +666,7 @@ window.addEventListener('keydown',e=>{
     return;
   }
   // ボタンでのEnter・Spaceはブラウザの標準操作に任せる。
-  if(e.target.closest('button,a') && (k==='enter' || k===' '))return;
+  if(e.target.closest('button,a,summary') && (k==='enter' || k===' '))return;
   if(!$('#modal').hidden){
     if(k==='enter'){e.preventDefault();next()}
     return;
@@ -492,7 +679,15 @@ window.addEventListener('keydown',e=>{
   if(k==='enter'){e.preventDefault();start()}
 });
 const A=attrLoad();if(A.g)$('#g').value=A.g;if(A.ag)$('#ag').value=A.ag;
-const _vel=document.getElementById('ver');if(_vel)_vel.textContent='ver.'+VERSION;(function(){const el=document.getElementById('herofigs');if(!el||!SIL.length)return;const s=[...SIL].sort((a,b)=>a[1]-b[1]),ps=[s[Math.floor(s.length*.2)],s[Math.floor(s.length*.5)],s[Math.floor(s.length*.8)]];ps.forEach(r=>{if(!r)return;const d=document.createElement('div');d.className='hf';const m=new Image();m.alt='シルエット';m.src=r[6];m.style.setProperty('--cm',r[1]);d.append(m);const q=document.createElement('span');q.className='qm';q.textContent='?cm';d.append(q);el.append(d)})})();if(SIL.length>=N)$('#cr').textContent=CR;else{$('#bsil').disabled=true;$('#bsil').textContent='シルエットモード（データ未投入）'}
+$('#ver').textContent='ver.'+VERSION;
+if(SIL.length>=N){
+  $('#cr').textContent=CR;
+  const examples=[ordered[0],ordered[ordered.length-1],ordered[ordered.length/2]];
+  $('#herofigs').replaceChildren(...examples.map(i=>fig(i)));
+}else{
+  $('#bsil').disabled=true;
+  $('#bsil').textContent='シルエットモード（データ未投入）';
+}
 </script>
 </body>
 </html>
