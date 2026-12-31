@@ -334,6 +334,113 @@ li .cmp{grid-area:1/3/3/4;display:flex;align-items:flex-end;gap:16px;font-size:1
   .delta b{font-size:15px}
   .more .hint{margin-top:8px}
 }
+/* モード選択とタイトル */
+#start .format{display:grid;grid-template-columns:1.18fr 1fr;gap:8px;padding:12px 0}
+#start .format button{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px;border-color:var(--ink);min-height:45px}
+#start .format button:first-child{border-color:var(--blue);color:var(--blue)}
+#start .format small{font:600 11px var(--number)}
+#start .format span{font-size:18px;color:inherit}
+#start .attr{gap:10px}
+#start #bsil{margin-top:10px}
+#start .intro p{font-size:clamp(14px,3.9vw,18px)}
+#start .format button:hover,.practice:hover,#gamesList button:hover{background:var(--field)}
+#quiz .mast{gap:12px}
+#modeTitle{flex:1;font-size:14px}
+.exit,.return{min-height:40px;border:none;padding:0;color:var(--blue)}
+.exit{font:24px var(--number);min-width:44px;margin:-7px -4px -7px -10px}
+dialog{width:min(92%,470px);max-height:90vh;max-height:min(90dvh,500px);color:var(--ink);background:var(--bg);border:0;border-radius:8px;padding:18px 20px;overscroll-behavior:contain}
+dialog::backdrop{background:rgb(10 17 32 / .52)}
+dialog header{display:flex;justify-content:space-between;align-items:center;background:var(--bg);padding-bottom:8px;position:sticky;top:-18px;box-shadow:0 -18px var(--bg)}
+dialog h2{font-size:21px}
+dialog p,.diagnosis p,.challenge p{font-size:14px;line-height:1.6;color:var(--mut);margin:8px 0}
+dialog>button{width:100%;margin-top:10px}
+dialog textarea{width:100%;font:inherit}
+#gamesList button{display:grid;width:100%;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:11px 0}
+#gamesList span{font-size:13px;font-weight:400;color:var(--mut)}
+#gamesList b{display:block;font-size:17px;color:var(--ink)}
+#gamesList small,#gamesList button>b{color:var(--blue);font:700 14px var(--mono)}
+@media(orientation:portrait) and (max-width:740px){
+  #start .hero{height:clamp(128px,37vw,156px)}
+  #start .format{padding-block:10px}
+  dialog{margin:16px auto auto;max-height:min(90vh,485px)}
+  #start .format button{padding:0 8px;font-size:13px}
+  #start .format small{font-size:10px}
+  #start .format button:first-child{flex-wrap:wrap;justify-content:space-around}
+}
+@media(orientation:landscape) and (max-height:540px){
+  #start .format{padding:5px 0}
+  #start .format button{min-height:38px;padding:0 5px;font-size:12px}
+  #start .format small{display:none}
+  #start #bsil{font-size:14px}
+  #bsil:after{right:9px}
+}
+/* 同じ縮尺での比較と並べ替え */
+#fig>div,#sorted>div{height:100%;flex:1;position:relative}
+#fig [data-person]{position:absolute;inset:-21px 0 0;width:100%;border:none}
+#fig [data-person]:focus-visible{outline-offset:-4px}
+#fig [data-person]:disabled{background:rgb(37 76 227 / .08)}
+#fig>div img,#sorted img{position:absolute;width:auto;max-width:none;height:calc(var(--cm)*.5%);bottom:0;left:50%;transform:translateX(-50%);filter:var(--sil)}
+#fig>div span,#sorted span{position:absolute;top:0;width:100%;text-align:center;font:700 14px/24px var(--number);color:var(--blue)}
+#quiz:is([data-mode=train],[data-mode=sort]) #fig:before,#quiz:is([data-mode=train],[data-mode=sort]) #fig:after{display:none}
+#quiz:is([data-mode=train],[data-mode=sort]) #fig,#sorted{container-type:normal;height:min(68vw,345px,calc(var(--vvh) - 285px));min-height:145px;padding-top:21px}
+#sorted{display:flex;margin-top:14px;background:var(--field)}
+#fig>div span,#sorted span{top:-21px}
+#fig,#sorted{overflow:hidden}
+#quiz[data-mode=sort] #opts button{min-height:48px;color:var(--blue)}
+#quiz[data-mode=sort] #opts button:disabled{background:var(--field);border-color:var(--line);color:var(--ink)}
+#sortTools{display:flex;gap:10px;margin-top:10px}
+#sortTools button{flex:1;font-size:14px;padding-inline:3px}
+#sortTools button:disabled{opacity:.5}
+#opts p{grid-column:1/-1;text-align:center;color:var(--blue)}
+#quiz[data-mode=exact] #fig{height:min(70vw,266px,calc(var(--vvh) - 245px))}
+#quiz[data-mode=exact] #opts{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px}
+#quiz[data-mode=exact] #opts button{min-height:44px;padding:0 4px;font-size:22px}
+#quiz[data-mode=exact] #opts .pri{padding-inline:18px;color:white;border:0;font-size:17px;min-height:72px}
+#quiz[data-mode=exact] #opts .pri:after{display:none}
+.dial{display:grid;align-items:center;grid-template-columns:44px 1fr 44px;text-align:center;font:700 22px var(--number)}
+.dial input{grid-column:1/-1;accent-color:var(--blue);height:36px;width:100%;margin:0;touch-action:pan-y}
+@media(max-height:540px) and (orientation:landscape){
+  #quiz:is([data-mode=train],[data-mode=sort],[data-mode=exact]) #fig,#sorted{height:calc(var(--vvh) - 116px)}
+  #quiz[data-mode=sort] #fig{grid-row:1/3}
+  #quiz[data-mode=sort] .qmain{gap:8px 16px;grid-template-rows:1fr auto}
+  #quiz[data-mode=sort] #opts button{min-height:40px}
+  #sortTools{margin:0;gap:5px}
+  #sortTools button{font-size:12px;min-height:40px}
+  #sortTools button:after{display:none}
+  #quiz[data-mode=exact] #opts{grid-template-columns:1fr;gap:0}
+  #quiz[data-mode=exact] #opts .pri{min-height:46px}
+  .dial{font-size:16px}
+  #sorted{grid-area:1/2/5/3}
+  .dlg:has(#sorted)>*{grid-column:1}
+  .dlg #sorted{grid-column:2}
+  .dlg:has(.votes) .readout{grid-row:3/6}
+  .dlg:has(.votes) .more{grid-row:5}
+}
+/* 記録・挑戦状 */
+#result .return{display:block;text-align:left;width:min(100%,516px);font-size:14px}
+#result .grade{margin-top:4px!important}
+#result>h2:first-child{font-size:clamp(17px,5vw,25px);padding-bottom:12px}
+#result>h2:first-child .pri{padding-inline:12px;flex:none}
+.diagnosis,.challenge,.votes{border-block:1px solid var(--line);padding:14px 0}
+.diagnosis small{color:var(--mut)}
+.diagnosis h3,.challenge h3{margin:0;color:var(--blue);font-size:20px}
+.diagnosis p{margin:4px 0}
+.review{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:8px;padding:13px 0;border-top:1px solid var(--line);font-size:13px}
+.challenge label{display:block;margin:10px 0;font-size:14px;font-weight:700}
+.challenge input{width:18px;height:18px;vertical-align:middle}
+.challenge small{display:block;color:var(--mut);margin-bottom:12px}
+#result .practice{display:block;margin-block:16px;color:var(--blue)}
+.votes{margin-top:12px;font-size:14px}
+.votes>div{display:grid;grid-template-columns:50px 1fr 45px 75px;align-items:center;gap:6px;padding-top:6px}
+.votes meter{width:100%;accent-color:var(--blue)}
+.votes p{margin-top:8px}
+@media(max-width:370px){
+  #result>h2:first-child .pri{font-size:13px;padding:0 9px}
+  #result>h2:first-child .pri:after{display:none}
+  .dial{font-size:18px}
+  .review{font-size:12px;gap:5px}
+  .challenge .acts button{font-size:13px;padding:2px}
+}
 </style>
 </head>
 <body>
@@ -356,7 +463,10 @@ li .cmp{grid-area:1/3/3/4;display:flex;align-items:flex-end;gap:16px;font-size:1
     <div class="herofigs" id="herofigs"></div>
     <div class="measure"><b>?</b><span>cm</span></div>
   </div>
-  <div class="format"><strong>全8問</strong><strong>3択</strong><span>成人男性40人からランダムに出題</span></div>
+  <div class="format">
+    <button data-mode="daily">今日の8問 <small id="dailyDate"></small></button>
+    <button data-play="menu">もっと遊ぶ <span aria-hidden="true">＋</span></button>
+  </div>
   <div class="attr">
     <div><label for="g">あなたの性別</label><select id="g"><option value="">回答しない</option><option>男性</option><option>女性</option><option>その他</option></select></div>
     <div><label for="ag">あなたの年代</label><select id="ag"><option value="">回答しない</option><option>10代</option><option>20代</option><option>30代</option><option>40代</option><option>50代</option><option>60代以上</option></select></div>
@@ -369,7 +479,8 @@ li .cmp{grid-area:1/3/3/4;display:flex;align-items:flex-end;gap:16px;font-size:1
 
 <section id="quiz" hidden>
   <header class="mast">
-    <span class="wordmark" aria-hidden="true"></span>
+    <button class="exit" data-play="back" aria-label="タイトルへ戻る">←</button>
+    <b id="modeTitle"></b>
     <span id="no"></span>
   </header>
   <div id="bar" class="steps" aria-hidden="true"></div>
@@ -381,6 +492,23 @@ li .cmp{grid-area:1/3/3/4;display:flex;align-items:flex-end;gap:16px;font-size:1
 </div>
 
 <div id="modal" hidden><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mv" aria-describedby="answer-summary"></div></div>
+<dialog id="games" aria-labelledby="gamesTitle">
+  <header><h2 id="gamesTitle">遊び方を選ぶ</h2><button>閉じる</button></header>
+  <div id="gamesList"></div>
+  <p>通常の8問と今日の8問は、結果画面から友達に挑戦状を送れます。</p>
+  <p>追加モードの成績は通常の統計に含まれません。練習用の記録はこの端末に保存されます。</p>
+</dialog>
+<dialog id="invitation" aria-labelledby="inviteTitle">
+  <h2 id="inviteTitle"></h2><p></p>
+  <button class="pri" data-play="accept">挑戦する</button><button>タイトルへ</button>
+</dialog>
+<dialog id="leave" aria-label="タイトルに戻る">
+  <h2>ここでやめますか？</h2><p>途中の成績は保存されません。</p>
+  <button>続ける</button><button data-play="home">タイトルに戻る</button>
+</dialog>
+<dialog id="manual" aria-label="手動でコピー">
+  <label>選択してコピーしてください<textarea readonly rows="5"></textarea></label><button>閉じる</button>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -394,7 +522,8 @@ const L=SIL;
 // v2.4 実寸表示・ダミーの範囲・スマホ表示と操作性を改善
 // v2.5 どの選択肢も正解になれる出題へ変更し、正解位置を均等化
 // v2.6 判定の横に進行ボタンを移し、身長計をモチーフに全画面を刷新
-const VERSION='2.6';
+// v3.0 今日の8問・挑戦状・目測タイプ診断と5つの遊び方を追加
+const VERSION='3.0';
 let lastHeight=0;
 function fitVH(){
   const h=Math.round(window.visualViewport?.height || window.innerHeight);
@@ -484,25 +613,450 @@ function start(){
   render();
 }
 const brand=$('#start .wordmark').innerHTML;
-$('#quiz .wordmark').innerHTML=brand;
+// v3 追加ルールの状態は通常の8問と分離する。
+const modes={
+  normal:['通常の8問','シルエットから3択で推理。'],
+  daily:['今日の8問','日本時間の0時に更新。みんなで同じ8問に挑戦。'],
+  exact:['ガチ目測','1cm刻みで予想。平均誤差で勝負。'],
+  memory:['記憶のものさし','170cmの人を3秒間覚えて推理。'],
+  survive:['サバイバル','一度でも外したら終了。連続正解に挑戦。'],
+  sort:['身長順並べ替え','3人を身長の低い順にタップ。全8組。'],
+  train:['目測トレーニング','170cmと比較。外した問題を優先。'],
+  friend:['友達からの挑戦状','同じシルエット・同じ3択で記録に挑戦。']
+};
+let mode='normal', day='', incoming=null, memoryTimer=0, waiting=false, sequence=[];
+const newline=String.fromCharCode(10);
+const dayJST=(now=Date.now())=>new Date(now+9*3600000).toISOString().slice(0,10);
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const signed=n=>n>0?'+'+n:String(n);
+const recordKey=k=>'height-quiz-v3-'+k;
+function readRecord(key,initial){
+  try{return JSON.parse(localStorage.getItem(recordKey(key)))??initial}catch{return initial}
+}
+function writeRecord(key,value){
+  try{localStorage.setItem(recordKey(key),JSON.stringify(value));return true}catch{return false}
+}
+const dayLabel=d=>d.slice(5,7)+'月'+d.slice(8)+'日';
+const eligible=['normal','daily','friend'];
+const references=ordered.filter(p=>L[p][1]===170);
+// 約束された順序で3択を列挙する。URLから受理できるのは実在の組だけ。
+const catalog=[];
+for(const table of patterns)for(let p=0;p<L.length;p++){
+  const row=table.get(L[p][1]);
+  row.candidates.forEach((o,k)=>{if(row.valid[k])catalog.push({p,o})});
+}
+const keyOf=q=>catalog.findIndex(x=>x.p===q.p && x.o.join()===q.o.join());
+function dailySet(date){
+  let seed=Number(date.replaceAll('-',''));
+  function roll(n){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return Math.floor(seed*n/4294967296);
+  }
+  const q=groups.map(group=>{
+    const p=group[roll(group.length)];
+    const {candidates,edge,chance=0}=patterns[roll(patterns.length)].get(L[p][1]);
+    return {p,o:candidates[roll(1000000)<chance*1000000?edge:1]};
+  });
+  for(let i=N-1;i>0;i--){const k=roll(i+1);[q[k],q[i]]=[q[i],q[k]]}
+  return q;
+}
+function randomSet(){
+  return shuf(groups.map(g=>pick(g))).map(p=>({p,o:opts(L[p][1])}));
+}
+function trainingSet(){
+  const weak=readRecord('weak',[]);
+  const list=shuf(ordered);
+  list.sort((a,b)=>Number(weak.includes(b))-Number(weak.includes(a)));
+  return list.slice(0,N).map(p=>({p,o:opts(L[p][1])}));
+}
+function sortSet(){
+  const pool=shuf([...heights]);
+  return Array.from({length:N},()=>{
+    const people=pool.splice(0,3).map(h=>pick(ordered.filter(p=>L[p][1]===h)));
+    return {people,p:people[0],o:[]};
+  });
+}
+function launch(kind,date=dayJST()){
+  clearTimeout(memoryTimer);
+  waiting=false;
+  mode=kind;day=date;
+  if(kind==='normal'){start();return}
+  const q=kind==='daily'?dailySet(day):kind==='friend'?incoming.q:kind==='sort'?sortSet():
+    kind==='train'?trainingSet():randomSet();
+  S={q,i:0,res:[],lock:false,st:null,attr:{}};
+  show('quiz');render();
+}
+function home(){
+  clearTimeout(memoryTimer);
+  waiting=false;
+  $('#modal').hidden=true;
+  $('#quiz').inert=false;
+  show('start');
+  mode='normal';
+  $('#start').scrollTop=0;
+  $('#bsil').focus({preventScroll:true});
+  updateHome();
+}
+function updateHome(){
+  const best=readRecord('daily',null);
+  $('#dailyDate').textContent=best?.date===dayJST()?'初回 '+best.n+'/8':dayLabel(dayJST());
+}
+function menu(){
+  const box=$('#games');
+  $('#gamesList').innerHTML=Object.entries(modes).filter(([k])=>!eligible.includes(k))
+    .map(([k,[name,note]],i)=>`<button data-mode="${k}"><small>0${i+1}</small>
+      <span><b>${name}</b>${note}</span><b aria-hidden="true">→</b></button>`).join('');
+  box.showModal();box.scrollTop=0;
+}
+function route(){
+  const hash=location.hash.slice(1);
+  if(!hash)return;
+  let msg='';
+  if(hash.startsWith('day=')){
+    const d=hash.slice(4);
+    if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&
+      new Date(d).toISOString().startsWith(d)&&d<=dayJST()){
+      incoming={date:d};msg=dayLabel(d)+' の8問';
+    }
+  }else if(hash.startsWith('vs=')){
+    incoming=decodeMatch(hash.slice(3));
+    if(incoming)msg=`友達の記録　${incoming.n}/8問正解 ・ 平均誤差 ${incoming.avg}cm`;
+  }else return;
+  if(!msg){toast('リンクが無効です。通常のゲームで遊べます。');return}
+  $('#invitation p').textContent=msg;
+  $('#invitation h2').textContent=incoming.date?'同じ8問に挑戦':'挑戦状が届きました';
+  $('#invitation').showModal();
+}
+function roundNumber(){
+  return mode==='survive'?`${S.i}問連続正解`:`${S.i+1} / ${N}`;
+}
+function ending(){
+  return mode==='survive'?S.res.at(-1)?.e>0:S.i===N-1;
+}
+function prepareRound(){
+  const q=S.q[S.i], stage=$('#fig'), options=$('#opts');
+  $('#quiz').dataset.mode=mode;
+  $('#no').textContent=roundNumber();
+  $('#modeTitle').textContent=mode==='daily'?dayLabel(day)+'の8問':modes[mode][0];
+  $('#prompt').textContent='この人の身長は？';
+  $('#bar').hidden=mode==='survive';
+  waiting=false;
+  if(mode==='memory'||mode==='train'){
+    const ref=references.find(p=>p!==q.p);
+    if(mode==='memory'){
+      waiting=true;S.lock=true;
+      stage.replaceChildren(fig(ref));
+      $('#prompt').textContent='基準の身長は170cmです';
+      options.innerHTML='<p role="status">3秒間、大きさを覚えてください</p>';
+      const active=S;
+      const reveal=()=>{
+        if(S!==active||!waiting)return;
+        waiting=false;
+        renderChoice(q);
+        $('#prompt').textContent='さっきの人は170cm。この人は？';
+        S.lock=false;
+        $('#prompt').focus({preventScroll:true});
+      };
+      stage.firstChild.decode().catch(()=>{}).then(()=>{
+        if(S===active&&waiting)memoryTimer=setTimeout(reveal,3000);
+      });
+    }else{
+      stage.replaceChildren(person(ref,'170 cm'),person(q.p,'? cm'));
+      $('#prompt').textContent='右の人の身長は？';
+    }
+  }else if(mode==='exact'){
+    options.innerHTML=`<div class="dial">
+      <button data-step="-1" aria-label="1cm減らす">−</button>
+      <output for="cm" id="guess">170 cm</output>
+      <button data-step="1" aria-label="1cm増やす">＋</button>
+      <input id="cm" type="range" min="150" max="190" value="170" aria-label="予想身長（cm）"></div>
+      <button class="pri" data-play="submit">決定</button>`;
+    $('#cm').oninput=syncGuess;
+  }else if(mode==='sort'){
+    sequence=[];
+    stage.replaceChildren(...q.people.map((p,k)=>{
+      const slot=person(p,'ABC'[k]);
+      const tap=document.createElement('button');
+      tap.dataset.person=k;
+      tap.setAttribute('aria-label','ABC'[k]+'を選ぶ');
+      slot.append(tap);
+      return slot;
+    }));
+    $('#prompt').textContent='身長の低い順にタップ';
+    options.innerHTML=q.people.map((_,k)=>`<button data-order="${k}">${'ABC'[k]}</button>`).join('');
+    options.insertAdjacentHTML('afterend','<div id="sortTools"><button data-play="undo" disabled>ひとつ戻す</button><button class="pri" data-play="submit" disabled>決定</button></div>');
+  }
+}
+function person(p,label){
+  const el=document.createElement('div');
+  const tag=document.createElement('span');tag.textContent=label;
+  el.append(fig(p),tag);
+  return el;
+}
+function syncGuess(){
+  const h=+$('#cm').value;
+  $('#guess').textContent=h+' cm';
+  for(const b of document.querySelectorAll('[data-step]'))b.disabled=h+(+b.dataset.step)<150||h+(+b.dataset.step)>190;
+}
+function orderSelect(k){
+  if(k===-1)sequence.pop();
+  else if(!sequence.includes(k))sequence.push(k);
+  document.querySelectorAll('[data-order]').forEach((b,j)=>{
+    const rank=sequence.indexOf(j);
+    b.disabled=rank!==-1;
+    b.textContent='ABC'[j]+(rank<0?'':'  '+(rank+1)+'番');
+    const slot=$('#fig').children[j];
+    slot.querySelector('span').textContent=b.textContent;
+    slot.querySelector('button').disabled=b.disabled;
+  });
+  $('[data-play=undo]').disabled=!sequence.length;
+  $('[data-play=submit]').disabled=sequence.length!==3;
+}
+function submitSpecial(){
+  if(S.lock)return;
+  const q=S.q[S.i];
+  if(mode==='exact'){
+    S.lock=true;
+    const h=L[q.p][1],pk=+$('#cm').value,e=Math.abs(pk-h);
+    S.res.push({p:q.p,h,pk,e,near:false});
+    modal(q.p,pk,h,e,false);
+  }else if(mode==='sort'&&sequence.length===3){
+    S.lock=true;
+    const cm=k=>L[q.people[k]][1];
+    const right=[0,1,2].sort((a,b)=>cm(a)-cm(b));
+    const letters=seq=>seq.map(k=>'ABC'[k]).join(' → ');
+    const e=Number(letters(sequence)!==letters(right));
+    S.res.push({e,correct:letters(right),picked:letters(sequence)});
+    const dlg=$('.dlg');
+    dlg.innerHTML=`<header class="mast"><b>身長順並べ替え</b>${roundNumber()}</header>
+      <div class="verdict"><h2 id="mv" class="${e?'ng':'ok'}">${e?'不正解':'正解'}</h2>
+      <button class="pri" data-a="next">${ending()?'結果を見る':'次の問題へ'}</button></div>
+      <div id="answer-summary"><b>正解　${letters(right)}</b><p>あなた　${letters(sequence)}</p></div><div id="sorted"></div>`;
+    $('#sorted').append(...right.map(k=>person(q.people[k],`${'ABC'[k]}　${cm(k)}cm`)));
+    openAnswer();
+  }
+}
+function choose(k){
+  if(waiting||S.lock||$('#quiz').hidden)return;
+  if(mode==='sort')orderSelect(k);
+  else if(mode!=='exact')answer(k);
+}
+function advance(){
+  const end=ending();
+  if(!end && mode==='survive' && S.i===S.q.length-1)S.q.push(...randomSet());
+  S.i++;
+  if(!end){render();return}
+  if(mode==='normal'){finish();layoutResult()}
+  else extraResult();
+  decorateResult();
+}
+
+
+// 40枚のPNGで不透明な部分を囲む矩形の幅。BMIの代わりに画像上の幅だけを扱う。
+const widths=[85,95,88,91,88,93,87,94,90,95,93,88,90,87,92,90,90,90,93,89,92,89,88,90,94,93,86,91,88,92,88,86,89,91,90,83,89,89,92,88];
+function profile(rows){
+  const errors=rows.map(r=>r.pk-r.h),bias=mean(errors);
+  const inner=rows.filter(r=>Math.abs(r.pk-AVG)<Math.abs(r.h-AVG)).length;
+  const outer=rows.filter(r=>Math.abs(r.pk-AVG)>Math.abs(r.h-AVG)).length;
+  const wide=rows.filter(r=>widths[r.p]>=92),slim=rows.filter(r=>widths[r.p]<=88);
+  const biasOf=a=>mean(a.map(r=>r.pk-r.h));
+  const gap=wide.length>=2&&slim.length>=2?biasOf(wide)-biasOf(slim):0;
+  const n=errors.filter(v=>v>0).length,m=errors.filter(v=>v<0).length;
+  if(mean(rows.map(r=>r.e))<=2)return ['精密測定タイプ','8問の平均誤差が2cm以内でした。'];
+  if(Math.abs(gap)>=7)return ['体格につられがちタイプ',`幅のあるシルエットでは、細身のときより予想のずれが平均${Math.abs(gap).toFixed(1)}cm${gap>0?'上':'下'}に寄りました。`];
+  if(Math.max(n,m)>=4&&Math.abs(n-m)>=3&&Math.abs(bias)>=2)
+    return [bias>0?'盛りがちタイプ':'控えめタイプ',`8問中${bias>0?n:m}問で実際より${bias>0?'高く':'低く'}予想しました。`];
+  if(inner>=4&&inner>outer)return ['真ん中に寄せがちタイプ',`${inner}問で実際の身長より平均の172cmに近い値を選びました。`];
+  if(outer>=4&&outer>inner)return ['振れ幅大きめタイプ',`${outer}問で実際の身長より平均の172cmから離れた値を選びました。`];
+  return ['バランスタイプ',`実際より高い予想が${n}問、低い予想が${m}問でした。`];
+}
+function personalRecord(key,score,lower=false){
+  const old=readRecord(key,null);
+  const best=old===null||(lower?score<old:score>old)?score:old;
+  if(!writeRecord(key,best))return '';
+  return 'この端末のベスト　'+best+(lower?'cm':'問');
+}
+function extraResult(){
+  const sort=mode==='sort',run=mode==='survive',exact=mode==='exact';
+  const s=S.st=sort?{perfect:S.res.filter(r=>!r.e).length}:stats();
+  const n=s.perfect;
+  let headline=sort?`${n} / 8 組正解`:run?`${n} 問連続正解`:exact?`平均誤差 ${s.avg}cm`:title(n);
+  let sub=sort||run?'':`${n} / 8 問正解　${exact?'最大誤差 '+s.max:'平均誤差 '+s.avg}cm`;
+  let extra='';
+  if(mode==='daily'){
+    const first=readRecord('daily',null);
+    if(day===dayJST()){
+      if(first?.date===day)extra=`この端末の初回　${first.n}/8問正解`;
+      else if(writeRecord('daily',{date:day,n}))extra='今日の初回記録を保存しました';
+    }
+  }
+  if(mode==='friend'){
+    const diff=n-incoming.n||incoming.avg-s.avg;
+    extra=`${diff>0?'あなたの勝ち':diff<0?'相手の勝ち':'引き分け'}　相手は${incoming.n}問正解・平均誤差${incoming.avg}cm`;
+  }
+  if(exact||run)extra=personalRecord(mode,exact?s.avg:n,exact);
+  if(mode==='train'){
+    const old=readRecord('lastPractice',null);
+    extra=old===null?'次も外した人を優先して出題します。':`前回 ${old.n}問正解・平均誤差 ${old.avg}cm　今回の正解数 ${signed(n-(+old.n))}問`;
+    writeRecord('lastPractice',{n,avg:s.avg});
+  }
+  const marks=S.res.slice(-40).map(r=>r.e===0?'✓':r.near?'△':'×');
+  const review=S.res.slice(-40).map((r,k)=>`<div class="review">
+    <b class="${r.e===0?'ok':r.near?'near':'ng'}">${k+1+Math.max(0,S.res.length-40)}　${marks[k]}</b>
+    <span>正解　${sort?r.correct:r.h+'cm'}</span>
+    <span>回答　${sort?r.picked:r.pk+'cm'}</span>
+    ${sort?'':`<small>誤差 ${r.e}cm</small>`}</div>`).join('');
+  show('result');
+  $('#result').innerHTML=`<h2>${mode==='daily'?dayLabel(day)+'の8問':modes[mode][0]}<button class="pri" data-play="again">もう一度</button></h2>
+    <div class="grade"><div>${headline}</div><p>${sub}</p><p class="mut">${extra}</p></div>
+    <div class="marks">${marks.map(m=>`<span class="${m==='✓'?'ok':m==='△'?'near':'ng'}">${m}</span>`).join('')}</div>
+    <div class="sharebox"><button class="share-x" data-play="post">結果をXでシェアする</button>
+    <div class="acts"><button data-play="line">LINEで共有</button><button data-play="copy">結果をコピー</button></div>
+    <details><summary>投稿プレビュー</summary><pre></pre></details></div>
+    <h2>振り返り${S.res.length>40?'（直近40問）':''}</h2><div>${review}</div>`;
+  const label=mode==='daily'?'今日の8問 '+day:modes[mode][0];
+  const icons=marks.map(m=>m==='✓'?'🟩':m==='△'?'🟨':'🟥').join('');
+  S.message=['身長推理ゲーム｜'+label,run?'':icons,headline,sub,
+    GAME_URL+(mode==='daily'?'#day='+day:''),'#身長推理ゲーム'].filter(Boolean).join(newline);
+  $('#result pre').textContent=S.message;
+}
+function decorateResult(){
+  const root=$('#result');
+  const back=document.createElement('button');
+  back.dataset.play='home';back.className='return';back.textContent='← タイトルへ';
+  root.querySelector('h2').after(back);
+  if(mode!=='sort'&&mode!=='survive'){
+    const [name,note]=profile(S.res);
+    const bias=mean(S.res.map(r=>r.pk-r.h));
+    root.querySelector('.marks').insertAdjacentHTML('afterend',`<div class="diagnosis">
+      <small>今回の目測タイプ</small><h3>${name}</h3><p>${note}</p>
+      <p>予想 − 正解の平均　<b>${signed(+bias.toFixed(1))}cm</b></p></div>`);
+  }
+  if(mode!=='sort'){
+    const weak=new Set(readRecord('weak',[]));
+    for(const r of S.res)if(r.e)weak.add(r.p);else weak.delete(r.p);
+    writeRecord('weak',[...weak]);
+  }
+  if(eligible.includes(mode))challengePanel();
+  if(mode!=='train')root.querySelector('.sharebox').insertAdjacentHTML('afterend',
+    '<button data-mode="train" class="practice">目測トレーニングで復習 →</button>');
+}
+function publish(message,where){
+  const e=encodeURIComponent(message);
+  if(where==='post'||where==='line'){
+    open(where==='post'?'https://twitter.com/intent/tweet?text='+e:'https://line.me/R/msg/text/?'+e,'_blank','noopener');
+    return;
+  }
+  const fallback=()=>{
+    $('#manual textarea').value=message;$('#manual').showModal();$('#manual textarea').select();
+  };
+  if(!navigator.clipboard){fallback();return}
+  navigator.clipboard.writeText(message).then(()=>toast('コピーしました'),fallback);
+}
+
+
+// v1 の挑戦状。3択の組を固定IDにして、採点には受信した記録を使わない。
+const code=n=>n.toString(36).padStart(2,'0');
+function decodeMatch(value){
+  const [v,ids,score,avg,counts,...rest]=value.split('.');
+  if(rest.length||v!=='1'||!/^[0-9a-z]{16}$/.test(ids)||!/^[0-8]$/.test(score)||
+    !/^[0-9]{1,3}$/.test(avg)||+avg>140)return null;
+  const q=ids.match(/../g).map(id=>catalog[parseInt(id,36)]);
+  if(q.some(x=>!x)||new Set(q.map(x=>x.p)).size!==N)return null;
+  let votes=null;
+  if(counts!==undefined){
+    if(!/^[0-9a-z]{48}$/.test(counts))return null;
+    votes=counts.match(/....../g).map(s=>s.match(/../g).map(x=>parseInt(x,36)));
+    const sizes=votes.map(a=>a.reduce((s,v)=>s+v,0));
+    if(!sizes[0]||sizes[0]>1295||new Set(sizes).size!==1)return null;
+  }
+  return {q,n:+score,avg:+avg/10,votes};
+}
+function priorVotes(i){
+  return mode==='friend'&&incoming.votes?incoming.votes[i]:[0,0,0];
+}
+function matchURL(carry){
+  const token=['1',S.q.map(q=>code(keyOf(q))).join(''),S.st.perfect,Math.round(S.st.avg*10)];
+  if(carry){
+    const rows=S.q.map((q,i)=>priorVotes(i).map((v,k)=>v+Number(q.o[k]===S.res[i].pk)));
+    if(rows[0].reduce((s,v)=>s+v,0)<=1295)token.push(rows.flat().map(code).join(''));
+  }
+  return GAME_URL+'#vs='+token.join('.');
+}
+function challengePanel(){
+  $('.sharebox').insertAdjacentHTML('afterend',`<div class="challenge">
+    <h3>友達への挑戦状</h3><p>同じ8問で対戦。正解数が同じなら平均誤差で勝負します。</p>
+    <label><input type="checkbox" id="relay"> 問題ごとの回答票数もリンクに含める</label>
+    <small>チェックすると、あなたの選んだ答えを相手が推測できる場合があります。票数はリンクを渡した順に加算されます。</small>
+    <div class="acts"><button data-play="invite">リンクをコピー</button><button data-play="tweet">Xで挑戦状を送る</button></div></div>`);
+  if(priorVotes(0).reduce((s,x)=>s+x,0)>=1295)$('#relay').disabled=true;
+}
+function sendMatch(post){
+  const url=matchURL($('#relay').checked);
+  const text=`身長推理ゲーム 挑戦状${newline}私の記録は${S.st.perfect}問正解、平均誤差${S.st.avg}cm。${newline}同じ8問に挑戦してみて！${newline}${url}`;
+  publish(post?text:url,post?'post':'copy');
+}
+function distribution(q,answer,counts,label){
+  if(!Array.isArray(counts)||counts.length!==3||!counts.every(v=>Number.isSafeInteger(v)&&v>=0))return '';
+  const total=counts.reduce((a,b)=>a+b,0);
+  if(!total)return '';
+  const percent=k=>Math.round(100*counts[k]/total);
+  return `<div class="votes"><b>${label}　${total}票</b>
+    ${q.o.map((cm,k)=>`<div><span>${cm}cm</span><meter min="0" max="${total}" value="${counts[k]}"></meter>
+      <b>${percent(k)}%</b><small>${cm===answer.h?'正解 ':''}${cm===answer.pk?'あなた':''}</small></div>`).join('')}
+    <p>この問題の正解率　${percent(q.o.indexOf(answer.h))}%</p></div>`;
+}
+// 任意の独立した票数サービス。空欄では送受信もしない。
+const POLL_URL='';
+function showVotes(){
+  if(!eligible.includes(mode))return;
+  const q=S.q[S.i],answer=S.res[S.i];
+  const box=document.createElement('div');
+  box.innerHTML=distribution(q,answer,priorVotes(S.i),'挑戦状で届いた回答');
+  $('.more').before(box);
+  if(!POLL_URL)return;
+  const button=document.createElement('button');
+  button.textContent='この1問の回答を匿名で送り、みんなの回答を見る';
+  button.onclick=async()=>{
+    button.disabled=true;
+    try{
+      const r=await fetch(POLL_URL,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',
+        body:JSON.stringify({id:keyOf(q),choice:q.o.indexOf(answer.pk)})});
+      if(!r.ok)throw Error();
+      const counts=await r.json();
+      const chart=distribution(q,answer,counts,'みんなの回答');
+      if(!chart)throw Error();
+      button.remove();box.insertAdjacentHTML('beforeend',chart);
+    }catch{button.textContent='取得できませんでした。次の問題へ進めます。'}
+  };
+  box.append(button);
+}
+
+
 function progress(){
   return Array.from({length:N},(_,n)=>`<i class="${n<S.i?'done':n===S.i?'here':''}"></i>`).join('');
 }
 function render(){
   const q=S.q[S.i];
+  $('#sortTools')?.remove();
   $('#quiz').scrollTop=0;
   $('#no').textContent=`${S.i+1} / ${N}`;
   $('#bar').innerHTML=progress();
+  renderChoice(q);
+  S.lock=false;
+  prepareRound();
+  $('#prompt').focus({preventScroll:true});
+}
+function renderChoice(q){
   $('#fig').replaceChildren(fig(q.p));
   $('#opts').innerHTML=q.o.map((h,k)=>`<button data-a="ans" data-k="${k}" aria-label="${'ABC'[k]} ${h}センチ"><b>${'ABC'[k]}</b><span>${h}<small>cm</small></span></button>`).join('');
-  S.lock=false;
-  $('#prompt').focus({preventScroll:true});
+
 }
 function answer(k){if(S.lock)return;S.lock=true;const q=S.q[S.i],pk=q.o[k],h=L[q.p][1],e=Math.abs(pk-h);const wrong=q.o.filter(v=>v!==h),near=e>0&&e===Math.min(...wrong.map(v=>Math.abs(v-h)));S.res.push({p:q.p,pk,h,e,near});
 document.querySelectorAll('#opts button').forEach((b,j)=>{b.disabled=true;if(q.o[j]===h)b.classList.add('ok');else if(j===k)b.classList.add('ng')});
 modal(q.p,pk,h,e,near)}
 function modal(i,pk,h,e,near){
-  const same=e===0, last=S.i===N-1;
+  const same=e===0, last=ending();
   const state=same?'ok':near?'near':'ng';
   const verdict=same?'正解':near?'ニアピン':'不正解';
   const symbol=same?'✓':near?'△':'×';
@@ -516,9 +1070,9 @@ function modal(i,pk,h,e,near){
   const dlg=$('#modal .dlg');
   dlg.innerHTML=`<header class="mast">
     <span class="wordmark" aria-hidden="true">${brand}</span>
-    <span class="count">${S.i+1} / ${N}</span>
+    <span class="count">${roundNumber()}</span>
   </header>
-  <div class="steps" aria-hidden="true">${progress()}</div>
+  ${mode==='survive'?'':'<div class="steps" aria-hidden="true">'+progress()+'</div>'}
   <div class="verdict">
     <h2 id="mv" class="${state}">${verdict}<small>誤差 ${e}cm</small></h2>
     <button class="pri" data-a="next">${last?'結果を見る':'次の問題へ'}</button>
@@ -545,6 +1099,10 @@ if(same && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   dlg.querySelector('.readout').insertAdjacentHTML('beforeend',
     `<div class="confetti" aria-hidden="true">${pieces.join('')}</div>`);
 }
+  showVotes();
+  openAnswer();
+}
+function openAnswer(){
 $('#quiz').inert=true;
 $('#modal').hidden=false;
 $('#modal').scrollTop=0;
@@ -554,9 +1112,8 @@ function next(){
   if($('#modal').hidden)return;
   $('#modal').hidden=true;
   $('#quiz').inert=false;
-  if(++S.i<N){render();return}
-  finish();
-  layoutResult();
+  advance();
+  if($('#result').hidden)return;
   const result=$('#result');
   result.scrollTop=0;
   const heading=result.querySelector('h2');
@@ -654,10 +1211,11 @@ function layoutResult(){
 let tm;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,1800)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-if(a==='start')start();else if(a==='ans')answer(+b.dataset.k);else if(a==='next')next();
+if(a==='start')launch('normal');else if(a==='ans')answer(+b.dataset.k);else if(a==='next')next();
 else if(a==='x'||a==='line')share(a);else if(a==='copy')copy();
 });
 window.addEventListener('keydown',e=>{
+  if($('dialog[open]'))return;
   if(e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey)return;
   if(e.target.closest('input,textarea,select,[contenteditable]'))return;
   const k=e.key.toLowerCase();
@@ -673,10 +1231,11 @@ window.addEventListener('keydown',e=>{
   }
   if(!$('#quiz').hidden){
     const index={a:0,b:1,c:2,1:0,2:1,3:2}[k];
-    if(index!==undefined){e.preventDefault();answer(index)}
+    if(index!==undefined){e.preventDefault();choose(index)}
+    else if(k==='enter' && !waiting){e.preventDefault();submitSpecial()}
     return;
   }
-  if(k==='enter'){e.preventDefault();start()}
+  if(k==='enter'){e.preventDefault();launch(mode,day||dayJST())}
 });
 const A=attrLoad();if(A.g)$('#g').value=A.g;if(A.ag)$('#ag').value=A.ag;
 $('#ver').textContent='ver.'+VERSION;
@@ -688,6 +1247,39 @@ if(SIL.length>=N){
   $('#bsil').disabled=true;
   $('#bsil').textContent='シルエットモード（データ未投入）';
 }
+$('#bsil').textContent='通常の8問をスタート';
+function playAction(action){
+  switch(action){
+    case 'menu': menu(); break;
+    case 'again': launch(mode,mode==='daily'?day:dayJST());break;
+    case 'back': $('#leave').showModal();break;
+    case 'home': home();break;
+    case 'accept': launch(incoming.date?'daily':'friend',incoming.date);break;
+    case 'undo': orderSelect(-1);break;
+    case 'submit': submitSpecial();break;
+    case 'tweet': case 'invite': sendMatch(action==='tweet');break;
+    case 'post': case 'copy': case 'line': publish(S.message,action);break;
+  }
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button||button.disabled||button.dataset.a)return;
+  const d=button.dataset;
+  button.closest('dialog')?.close();
+  if(d.mode)launch(d.mode);
+  else if(d.play)playAction(d.play);
+  else if(d.step){$('#cm').stepUp(+d.step);syncGuess()}
+  else if(d.order!==undefined)choose(+d.order);
+  else if(d.person!==undefined)choose(+d.person);
+});
+updateHome();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateHome()});
+window.addEventListener('hashchange',()=>{
+  if(!location.hash)return;
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  home();route();
+});
+route();
 </script>
 </body>
 </html>
