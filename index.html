@@ -548,6 +548,34 @@ dialog > .sound-switch {
   #start .format button { min-height: 32px; }
   #start #bsil { margin-top: 5px; }
 }
+.delta small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+}
+.delta b {white-space: nowrap; flex-shrink: 0}
+.more .hint {text-wrap: wrap}
+.more .hint:before {content: none}
+.more .hint strong {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.error-detail {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.grade .error-detail {font-size: 12px}
+.global-volume {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 1.25em;
+  font-size: 12px;
+}
+.global-count-note {font-size: 12px}
 </style>
 </head>
 <body>
@@ -646,7 +674,8 @@ const L=SIL;
 // v3.4 身長の豆知識を48本に拡充
 // v3.5 判定・リザルトの効果音とオン・オフを追加
 // v3.6 LINE共有を端末の共有メニュー経由に変更
-const VERSION='3.6';
+// v3.7 平均誤差の根拠、回答画面の説明、集計の内訳と年代順を改善
+const VERSION='3.7';
 let lastHeight=0;
 function fitVH(){
   const h=Math.round(window.visualViewport?.height || window.innerHeight);
@@ -1043,7 +1072,7 @@ function extraResult(){
   const marks=S.res.slice(-40).map(r=>r.e===0?'✓':r.near?'△':'×');
   show('result');
   $('#result').innerHTML=`<h2>${mode==='daily'?dayLabel(day)+'の8問':modes[mode][0]}<button class="pri" data-play="again">もう一度</button></h2>
-    <div class="grade"><div>${headline}</div><p>${sub}</p><p class="mut">${extra}</p></div>
+    <div class="grade"><div>${headline}</div><p>${sub}</p>${sort||run?'':`<small class="error-detail">平均誤差の計算　${errorDetail(s)}</small>`}<p class="mut">${extra}</p></div>
     <div class="marks">${marks.map(m=>`<span class="${m==='✓'?'ok':m==='△'?'near':'ng'}">${m}</span>`).join('')}</div>
     <div class="sharebox"><button class="share-x" data-play="post">結果をXでシェアする</button>
     <div class="acts"><button data-play="line">LINEで共有</button><button data-play="copy">結果をコピー</button></div>
@@ -1245,8 +1274,14 @@ function modal(i,pk,h,e,near){
     </div>
   </div>
   <div class="more">
-    <p class="delta">40人の平均（約${AVG}cm）との差 <b>${d>0?'+':''}${d} cm</b></p>
-    <p class="hint">${TIPS[i%TIPS.length]}</p>
+    <p class="delta">
+      <span>正解の身長と平均との差<small>40人の平均は約${AVG}cm</small></span>
+      <b>${d>0?'+':''}${d} cm</b>
+    </p>
+    <p class="hint">
+      <strong>見抜くコツ</strong>
+      <span>${TIPS[i%TIPS.length]}</span>
+    </p>
   </div>`;
   dlg.classList.toggle('pop',same);
 if(same && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -1358,7 +1393,24 @@ function next(){
   heading.focus({preventScroll:true});
 }
 
-function stats(){const es=S.res.map(x=>x.e),n=es.length;return{avg:+(es.reduce((a,b)=>a+b,0)/n).toFixed(1),rate:Math.round(es.filter(e=>e===0).length/n*100),perfect:es.filter(e=>e===0).length,near:S.res.filter(r=>r.near).length,max:Math.max(...es)}}
+function stats(){
+  const errors = S.res.map(({h, pk}) => Math.abs(pk - h));
+  const n = errors.length;
+  const total = errors.reduce((sum, error) => sum + error, 0);
+  const perfect = errors.filter(error => error === 0).length;
+  return {
+    avg: Math.round(total * 10 / n) / 10,
+    rate: Math.round(perfect / n * 100),
+    perfect,
+    near: S.res.filter(row => row.near).length,
+    max: Math.max(...errors),
+    errorTotal: total,
+    answerCount: n
+  };
+}
+function errorDetail(stats){
+  return stats.errorTotal + 'cm ÷ ' + stats.answerCount + '問';
+}
 function submitStats(){if(!API_URL)return;const s=S.st;const p=new URLSearchParams();
 p.set('g',S.attr.g||'回答しない');p.set('a',S.attr.ag||'回答しない');
 p.set('n',String(N));p.set('w',String(S.res.filter(r=>r.e<=3).length));
@@ -1367,11 +1419,24 @@ p.set('res',S.res.map(r=>r.h+':'+r.pk+':'+r.e).join(','));
 fetch(API_URL,{method:'POST',body:p}).catch(()=>{})}
 function renderGlobal(a){const el=$('#glob');if(!el)return;
 if(!a||!a.n){el.innerHTML='<b>みんなの統計</b><br>まだデータがありません。最初の回答をお待ちしています。';return}
-const row=(label,m)=>{const e=Object.entries(m||{}).filter(([,v])=>v.n>0);if(!e.length)return '';
+const ageOrder = ['10代', '20代', '30代', '40代', '50代', '60代以上'];
+const ageRank = name => {
+  if (name === '回答しない') return ageOrder.length + 1;
+  const index = ageOrder.indexOf(name);
+  return index < 0 ? ageOrder.length : index;
+};
+const row=(label,m)=>{
+  const e=Object.entries(m||{}).filter(([,v])=>v.n>0);
+  if (label === '年代') e.sort(([first], [second]) => ageRank(first) - ageRank(second));
+  if(!e.length)return '';
 return '<div style="margin-top:10px"><b>'+label+'</b>'+e.map(([k,v])=>'<div class="grow"><span>'+esc(k)+'</span><b>'+v.rate+'%（'+v.n+'回）</b></div><div class="gbar"><i style="width:'+v.rate+'%"></i></div>').join('')+'</div>'};
 const bar=(()=>{const g='<div class="gbar" style="margin:0 0 10px"><i style="width:'+a.rate+'%"></i></div>';if(!S.st)return g;const w=S.st.rate;const al=w<=10?'left:0;transform:none':w>=90?'left:100%;transform:translateX(-100%)':'left:'+w+'%;transform:translateX(-50%)';return '<div style="position:relative;margin-top:18px"><div style="position:absolute;top:-18px;font-size:11px;font-weight:700;color:var(--ok);white-space:nowrap;'+al+'">▼ あなた '+w+'%</div>'+g+'<span style="position:absolute;left:'+w+'%;top:-3px;height:16px;width:3px;background:var(--ok);border-radius:2px;transform:translateX(-50%)"></span></div>'})();
 const cmp=(()=>{if(!S.st)return '';const m=S.st.rate,d=m-a.rate;const s=d>0?'あなたはみんなより'+d+'ポイント上です':d<0?'あなたはみんなより'+(-d)+'ポイント下です':'みんなと同じです';return '<div style="margin-top:10px;font-size:14px;font-weight:700">'+s+'</div>'})();
-el.innerHTML='<b>みんなの統計</b><div class="grow" style="margin-top:6px"><span>全体の正解率</span><span class="gbig">'+a.rate+'%</span></div>'+bar+'<div class="mut" style="font-size:12px">'+a.n+'回・'+a.q+'問の集計</div>'+cmp+row('性別',a.byGender)+row('年代',a.byAge);
+const globalVolume = `<div class="mut global-volume">
+  <span>プレイ数 <b>${a.n}回</b></span>
+  <span>出題数の合計 <b>${a.q}問</b></span>
+</div>${Number(a.q) !== Number(a.n)*N ? '<p class="mut global-count-note">集計には出題数が異なる過去のプレイも含まれます。</p>' : ''}`;
+el.innerHTML='<b>みんなの統計</b><div class="grow" style="margin-top:6px"><span>全体の正解率</span><span class="gbig">'+a.rate+'%</span></div>'+bar+''+globalVolume+''+cmp+row('性別',a.byGender)+row('年代',a.byAge);
 topPct(a)}
 function topPct(a){const t=$('#toppct');if(!t||!S.st)return;
 const list=(a&&a.rates)||[];if(!list.length){t.textContent='';return}
@@ -1398,7 +1463,7 @@ show('result');
 $('#result').innerHTML=`<h2>結果</h2>
 <div style="text-align:center;margin:4px 0 2px"><div style="font-size:34px;font-weight:700;line-height:1.25">${title(s.perfect)}<span style="font-size:20px">（正解率 ${s.rate}%）</span></div><div class="mut" style="font-size:15px">${titleC(s.perfect)}</div><span id="toppct" class="mut" style="display:block;font-size:13px"></span></div>
 <p class="mut" style="margin:0;font-size:12px">あなた：${al}（統計用・いつでも変更できます）</p>
-<div class="grid"><div class="stat"><span>平均目測誤差</span><b>${s.avg}cm</b></div><div class="stat"><span>正解率</span><b>${s.rate}%</b></div><div class="stat"><span>完全正解数</span><b>${s.perfect}/${N}</b></div><div class="stat"><span>最大目測誤差</span><b>${s.max}cm</b></div><div class="stat"><span>ニアピン</span><b>${s.near}回</b></div></div>
+<div class="grid"><div class="stat"><span>平均絶対誤差</span><b>${s.avg}cm</b><small class="error-detail">${errorDetail(s)}</small></div><div class="stat"><span>正解率</span><b>${s.rate}%</b></div><div class="stat"><span>完全正解数</span><b>${s.perfect}/${N}</b></div><div class="stat"><span>最大目測誤差</span><b>${s.max}cm</b></div><div class="stat"><span>ニアピン</span><b>${s.near}回</b></div></div>
 <div class="sharebox"><h2>結果をシェアしよう</h2><div class="shareprev"><span>投稿プレビュー</span><pre id="shareprev"></pre></div><button class="share-x" data-a="x"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>結果をXでシェアする</button><div class="acts"><button data-a="line">LINEで共有</button><button data-a="copy">結果をコピー</button><button class="pri" data-a="start" style="grid-column:1/-1">もう一度（Enter）</button></div></div>
 ${tend?`<p class="hint" style="margin:0 0 4px">${tend}</p>`:''}
 <h2 style="margin-top:4px">振り返り</h2>
